@@ -17,7 +17,7 @@ type CemOSCEVInterface interface {
 	//
 	// parameters:
 	//   - entity: the entity of the EV
-	CurrentLimits(entity spineapi.EntityRemoteInterface) ([]float64, []float64, []float64, error)
+	CurrentLimits(entity spineapi.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error)
 
 	// return the current loadcontrol recommendation limits
 	//

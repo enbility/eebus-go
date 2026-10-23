@@ -7,6 +7,7 @@ package mocks
 import (
 	api0 "github.com/enbility/eebus-go/api"
 	"github.com/enbility/spine-go/api"
+	"github.com/enbility/spine-go/model"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -168,23 +169,23 @@ func (_c *MaMGCPInterface_AvailableScenariosForEntity_Call) RunAndReturn(run fun
 }
 
 // CurrentPerPhase provides a mock function for the type MaMGCPInterface
-func (_mock *MaMGCPInterface) CurrentPerPhase(entity api.EntityRemoteInterface) ([]float64, error) {
+func (_mock *MaMGCPInterface) CurrentPerPhase(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called(entity)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CurrentPerPhase")
 	}
 
-	var r0 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) ([]float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc(entity)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc(entity)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
@@ -219,12 +220,12 @@ func (_c *MaMGCPInterface_CurrentPerPhase_Call) Run(run func(entity api.EntityRe
 	return _c
 }
 
-func (_c *MaMGCPInterface_CurrentPerPhase_Call) Return(float64s []float64, err error) *MaMGCPInterface_CurrentPerPhase_Call {
-	_c.Call.Return(float64s, err)
+func (_c *MaMGCPInterface_CurrentPerPhase_Call) Return(electricalConnectionPhaseNameTypeToFloat64 map[model.ElectricalConnectionPhaseNameType]float64, err error) *MaMGCPInterface_CurrentPerPhase_Call {
+	_c.Call.Return(electricalConnectionPhaseNameTypeToFloat64, err)
 	return _c
 }
 
-func (_c *MaMGCPInterface_CurrentPerPhase_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) ([]float64, error)) *MaMGCPInterface_CurrentPerPhase_Call {
+func (_c *MaMGCPInterface_CurrentPerPhase_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)) *MaMGCPInterface_CurrentPerPhase_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -757,23 +758,23 @@ func (_c *MaMGCPInterface_UpdateUseCaseAvailability_Call) RunAndReturn(run func(
 }
 
 // VoltagePerPhase provides a mock function for the type MaMGCPInterface
-func (_mock *MaMGCPInterface) VoltagePerPhase(entity api.EntityRemoteInterface) ([]float64, error) {
+func (_mock *MaMGCPInterface) VoltagePerPhase(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called(entity)
 
 	if len(ret) == 0 {
 		panic("no return value specified for VoltagePerPhase")
 	}
 
-	var r0 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) ([]float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc(entity)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc(entity)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) error); ok {
@@ -808,12 +809,12 @@ func (_c *MaMGCPInterface_VoltagePerPhase_Call) Run(run func(entity api.EntityRe
 	return _c
 }
 
-func (_c *MaMGCPInterface_VoltagePerPhase_Call) Return(float64s []float64, err error) *MaMGCPInterface_VoltagePerPhase_Call {
-	_c.Call.Return(float64s, err)
+func (_c *MaMGCPInterface_VoltagePerPhase_Call) Return(electricalConnectionPhaseNameTypeToFloat64 map[model.ElectricalConnectionPhaseNameType]float64, err error) *MaMGCPInterface_VoltagePerPhase_Call {
+	_c.Call.Return(electricalConnectionPhaseNameTypeToFloat64, err)
 	return _c
 }
 
-func (_c *MaMGCPInterface_VoltagePerPhase_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) ([]float64, error)) *MaMGCPInterface_VoltagePerPhase_Call {
+func (_c *MaMGCPInterface_VoltagePerPhase_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, error)) *MaMGCPInterface_VoltagePerPhase_Call {
 	_c.Call.Return(run)
 	return _c
 }

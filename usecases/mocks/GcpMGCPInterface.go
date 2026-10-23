@@ -172,23 +172,23 @@ func (_c *GcpMGCPInterface_AvailableScenariosForEntity_Call) RunAndReturn(run fu
 }
 
 // CurrentPerPhase provides a mock function for the type GcpMGCPInterface
-func (_mock *GcpMGCPInterface) CurrentPerPhase() ([]float64, error) {
+func (_mock *GcpMGCPInterface) CurrentPerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called()
 
 	if len(ret) == 0 {
 		panic("no return value specified for CurrentPerPhase")
 	}
 
-	var r0 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func() (map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc()
 	}
-	if returnFunc, ok := ret.Get(0).(func() []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func() map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc()
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func() error); ok {
@@ -216,12 +216,12 @@ func (_c *GcpMGCPInterface_CurrentPerPhase_Call) Run(run func()) *GcpMGCPInterfa
 	return _c
 }
 
-func (_c *GcpMGCPInterface_CurrentPerPhase_Call) Return(float64s []float64, err error) *GcpMGCPInterface_CurrentPerPhase_Call {
-	_c.Call.Return(float64s, err)
+func (_c *GcpMGCPInterface_CurrentPerPhase_Call) Return(electricalConnectionPhaseNameTypeToFloat64 map[model.ElectricalConnectionPhaseNameType]float64, err error) *GcpMGCPInterface_CurrentPerPhase_Call {
+	_c.Call.Return(electricalConnectionPhaseNameTypeToFloat64, err)
 	return _c
 }
 
-func (_c *GcpMGCPInterface_CurrentPerPhase_Call) RunAndReturn(run func() ([]float64, error)) *GcpMGCPInterface_CurrentPerPhase_Call {
+func (_c *GcpMGCPInterface_CurrentPerPhase_Call) RunAndReturn(run func() (map[model.ElectricalConnectionPhaseNameType]float64, error)) *GcpMGCPInterface_CurrentPerPhase_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1701,23 +1701,23 @@ func (_c *GcpMGCPInterface_UpdateUseCaseAvailability_Call) RunAndReturn(run func
 }
 
 // VoltagePerPhase provides a mock function for the type GcpMGCPInterface
-func (_mock *GcpMGCPInterface) VoltagePerPhase() ([]float64, error) {
+func (_mock *GcpMGCPInterface) VoltagePerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called()
 
 	if len(ret) == 0 {
 		panic("no return value specified for VoltagePerPhase")
 	}
 
-	var r0 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func() ([]float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func() (map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc()
 	}
-	if returnFunc, ok := ret.Get(0).(func() []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func() map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc()
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func() error); ok {
@@ -1745,12 +1745,12 @@ func (_c *GcpMGCPInterface_VoltagePerPhase_Call) Run(run func()) *GcpMGCPInterfa
 	return _c
 }
 
-func (_c *GcpMGCPInterface_VoltagePerPhase_Call) Return(float64s []float64, err error) *GcpMGCPInterface_VoltagePerPhase_Call {
-	_c.Call.Return(float64s, err)
+func (_c *GcpMGCPInterface_VoltagePerPhase_Call) Return(electricalConnectionPhaseNameTypeToFloat64 map[model.ElectricalConnectionPhaseNameType]float64, err error) *GcpMGCPInterface_VoltagePerPhase_Call {
+	_c.Call.Return(electricalConnectionPhaseNameTypeToFloat64, err)
 	return _c
 }
 
-func (_c *GcpMGCPInterface_VoltagePerPhase_Call) RunAndReturn(run func() ([]float64, error)) *GcpMGCPInterface_VoltagePerPhase_Call {
+func (_c *GcpMGCPInterface_VoltagePerPhase_Call) RunAndReturn(run func() (map[model.ElectricalConnectionPhaseNameType]float64, error)) *GcpMGCPInterface_VoltagePerPhase_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -73,16 +73,16 @@ func (m *MGCP) EnergyConsumed() (float64, error) {
 // possible errors:
 //   - ErrMissingData if the id is not available
 //   - and others
-func (m *MGCP) CurrentPerPhase() ([]float64, error) {
-	acCurrent := make([]float64, 0)
+func (m *MGCP) CurrentPerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error) {
+	acCurrent := make(map[model.ElectricalConnectionPhaseNameType]float64)
 
-	for _, id := range m.acCurrent {
+	for i, id := range m.acCurrent {
 		if id != nil {
 			value, err := m.getMeasurementDataForId(id)
 			if err != nil {
 				return nil, err
 			}
-			acCurrent = append(acCurrent, value)
+			acCurrent[acCurrentPhaseNames[i]] = value
 		}
 	}
 
@@ -100,16 +100,16 @@ func (m *MGCP) CurrentPerPhase() ([]float64, error) {
 // possible errors:
 //   - ErrMissingData if the id is not available
 //   - and others
-func (m *MGCP) VoltagePerPhase() ([]float64, error) {
-	acVoltage := make([]float64, 0)
+func (m *MGCP) VoltagePerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error) {
+	acVoltage := make(map[model.ElectricalConnectionPhaseNameType]float64)
 
-	for _, id := range m.acVoltage {
+	for i, id := range m.acVoltage {
 		if id != nil {
 			value, err := m.getMeasurementDataForId(id)
 			if err != nil {
 				return nil, err
 			}
-			acVoltage = append(acVoltage, value)
+			acVoltage[acVoltagePhaseNames[i]] = value
 		}
 	}
 

@@ -170,39 +170,39 @@ func (_c *CemOSCEVInterface_AvailableScenariosForEntity_Call) RunAndReturn(run f
 }
 
 // CurrentLimits provides a mock function for the type CemOSCEVInterface
-func (_mock *CemOSCEVInterface) CurrentLimits(entity api.EntityRemoteInterface) ([]float64, []float64, []float64, error) {
+func (_mock *CemOSCEVInterface) CurrentLimits(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called(entity)
 
 	if len(ret) == 0 {
 		panic("no return value specified for CurrentLimits")
 	}
 
-	var r0 []float64
-	var r1 []float64
-	var r2 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
+	var r1 map[model.ElectricalConnectionPhaseNameType]float64
+	var r2 map[model.ElectricalConnectionPhaseNameType]float64
 	var r3 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) ([]float64, []float64, []float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc(entity)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc(entity)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) []float64); ok {
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r1 = returnFunc(entity)
 	} else {
 		if ret.Get(1) != nil {
-			r1 = ret.Get(1).([]float64)
+			r1 = ret.Get(1).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
-	if returnFunc, ok := ret.Get(2).(func(api.EntityRemoteInterface) []float64); ok {
+	if returnFunc, ok := ret.Get(2).(func(api.EntityRemoteInterface) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r2 = returnFunc(entity)
 	} else {
 		if ret.Get(2) != nil {
-			r2 = ret.Get(2).([]float64)
+			r2 = ret.Get(2).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(3).(func(api.EntityRemoteInterface) error); ok {
@@ -237,12 +237,12 @@ func (_c *CemOSCEVInterface_CurrentLimits_Call) Run(run func(entity api.EntityRe
 	return _c
 }
 
-func (_c *CemOSCEVInterface_CurrentLimits_Call) Return(float64s []float64, float64s1 []float64, float64s2 []float64, err error) *CemOSCEVInterface_CurrentLimits_Call {
-	_c.Call.Return(float64s, float64s1, float64s2, err)
+func (_c *CemOSCEVInterface_CurrentLimits_Call) Return(electricalConnectionPhaseNameTypeToFloat64 map[model.ElectricalConnectionPhaseNameType]float64, electricalConnectionPhaseNameTypeToFloat641 map[model.ElectricalConnectionPhaseNameType]float64, electricalConnectionPhaseNameTypeToFloat642 map[model.ElectricalConnectionPhaseNameType]float64, err error) *CemOSCEVInterface_CurrentLimits_Call {
+	_c.Call.Return(electricalConnectionPhaseNameTypeToFloat64, electricalConnectionPhaseNameTypeToFloat641, electricalConnectionPhaseNameTypeToFloat642, err)
 	return _c
 }
 
-func (_c *CemOSCEVInterface_CurrentLimits_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) ([]float64, []float64, []float64, error)) *CemOSCEVInterface_CurrentLimits_Call {
+func (_c *CemOSCEVInterface_CurrentLimits_Call) RunAndReturn(run func(entity api.EntityRemoteInterface) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error)) *CemOSCEVInterface_CurrentLimits_Call {
 	_c.Call.Return(run)
 	return _c
 }
