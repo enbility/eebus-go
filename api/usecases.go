@@ -56,21 +56,15 @@ type UseCaseBaseInterface interface {
 type UseCaseInterface interface {
 	UseCaseBaseInterface
 
-	// add the features
-	AddFeatures()
-}
-
-type ManufacturerData struct {
-	DeviceName                     string `json:"deviceName,omitempty"`
-	DeviceCode                     string `json:"deviceCode,omitempty"`
-	SerialNumber                   string `json:"serialNumber,omitempty"`
-	SoftwareRevision               string `json:"softwareRevision,omitempty"`
-	HardwareRevision               string `json:"hardwareRevision,omitempty"`
-	VendorName                     string `json:"vendorName,omitempty"`
-	VendorCode                     string `json:"vendorCode,omitempty"`
-	BrandName                      string `json:"brandName,omitempty"`
-	PowerSource                    string `json:"powerSource,omitempty"`
-	ManufacturerNodeIdentification string `json:"manufacturerNodeIdentification,omitempty"`
-	ManufacturerLabel              string `json:"manufacturerLabel,omitempty"`
-	ManufacturerDescription        string `json:"manufacturerDescription,omitempty"`
+	// add the features described by the Use Case
+	//
+	// returns an error if any Feature could not be added
+	// - errors should not occur during normal usage of eebus-go, and should
+	//   generally be considered fatal implementation errors
+	// - if an error occurs while adding features to a new Entity, that Entity
+	//   will be in an incomplete state and should not be added to the service
+	//
+	// No cleanup occurs on error, some features may end up partially
+	// configured and unused
+	AddFeatures() error
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/mocks"
 	"github.com/enbility/eebus-go/service"
+	shipapi "github.com/enbility/ship-go/api"
 	"github.com/enbility/ship-go/cert"
 	shipmocks "github.com/enbility/ship-go/mocks"
 	spineapi "github.com/enbility/spine-go/api"
@@ -46,9 +47,10 @@ func (s *InternalSuite) BeforeTest(suiteName, testName string) {
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
+		[]shipapi.DeviceCategoryType{shipapi.DeviceCategoryTypeEnergyManagementSystem},
 		model.DeviceTypeTypeEnergyManagementSystem,
 		[]model.EntityTypeType{model.EntityTypeTypeCEM},
-		9999, cert, time.Second*4)
+		9999, cert, time.Second*4, nil, nil)
 
 	serviceHandler := mocks.NewServiceReaderInterface(s.T())
 	serviceHandler.EXPECT().ServicePairingDetailUpdate(mock.Anything, mock.Anything).Return().Maybe()
@@ -169,7 +171,8 @@ func setupDevices(
 			supportedFct := model.FunctionPropertyType{
 				Function: util.Ptr(fct),
 				PossibleOperations: &model.PossibleOperationsType{
-					Read: &model.PossibleOperationsReadType{},
+					Read:  &model.PossibleOperationsReadType{},
+					Write: &model.PossibleOperationsWriteType{},
 				},
 			}
 			supportedFcts = append(supportedFcts, supportedFct)
@@ -221,7 +224,7 @@ func setupDevices(
 		FeatureInformation: featureInformations,
 	}
 
-	entities, err := remoteDevice.AddEntityAndFeatures(true, detailedData)
+	entities, err := remoteDevice.AddEntityAndFeatures(true, detailedData, nil)
 	if err != nil {
 		fmt.Println(err)
 	}

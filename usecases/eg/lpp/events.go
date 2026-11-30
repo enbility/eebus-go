@@ -15,8 +15,13 @@ func (e *LPP) HandleEvent(payload spineapi.EventPayload) {
 		return
 	}
 
-	if internal.IsEntityConnected(payload) {
+	if internal.IsEntityAdded(payload) {
 		e.connected(payload.Entity)
+		return
+	}
+
+	if internal.IsHeartbeat(payload) && e.EventCB != nil {
+		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateHeartbeat)
 		return
 	}
 
@@ -37,6 +42,9 @@ func (e *LPP) HandleEvent(payload spineapi.EventPayload) {
 
 	case *model.DeviceConfigurationKeyValueListDataType:
 		e.configurationDataUpdate(payload)
+
+	case *model.ElectricalConnectionCharacteristicListDataType:
+		e.electricalConnectionCharacteristicDataUpdate(payload)
 	}
 }
 
@@ -96,6 +104,39 @@ func (e *LPP) connected(entity spineapi.EntityRemoteInterface) {
 
 		if _, err := deviceDiagnosis.RequestHeartbeat(); err != nil {
 			logging.Log().Debug(err)
+		}
+	}
+
+	if electricalConnection, err := client.NewElectricalConnection(e.LocalEntity, entity); err == nil {
+		if !electricalConnection.HasSubscription() {
+			if _, err := electricalConnection.Subscribe(); err != nil {
+				logging.Log().Debug(err)
+			}
+		}
+
+		// get characteristics
+		selector := &model.ElectricalConnectionCharacteristicListDataSelectorsType{
+			CharacteristicContext: util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
+			CharacteristicType:    util.Ptr(e.characteristicType(entity)),
+		}
+		if _, err := electricalConnection.RequestCharacteristics(selector, nil); err != nil {
+			logging.Log().Debug(err)
+		}
+	}
+}
+
+// the electrical connection power production nominal max was updated
+func (e *LPP) electricalConnectionCharacteristicDataUpdate(payload spineapi.EventPayload) {
+	if electricalConnection, err := client.NewElectricalConnection(e.LocalEntity, payload.Entity); err == nil {
+		filter := model.ElectricalConnectionCharacteristicDataType{
+			ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+			ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(0)),
+			CharacteristicType:     util.Ptr(e.characteristicType(payload.Entity)),
+			CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
+		}
+
+		if electricalConnection.CheckEventPayloadDataForFilterDescriptionList(payload.Data, filter) && e.EventCB != nil {
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdatePowerProductionNominalMax)
 		}
 	}
 }

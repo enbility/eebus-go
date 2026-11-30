@@ -8,6 +8,7 @@ import (
 	"github.com/enbility/eebus-go/features/server"
 	"github.com/enbility/eebus-go/mocks"
 	"github.com/enbility/eebus-go/service"
+	shipapi "github.com/enbility/ship-go/api"
 	"github.com/enbility/ship-go/cert"
 	spineapi "github.com/enbility/spine-go/api"
 	spinemocks "github.com/enbility/spine-go/mocks"
@@ -40,9 +41,10 @@ func (s *ElectricalConnectionSuite) BeforeTest(suiteName, testName string) {
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
+		[]shipapi.DeviceCategoryType{shipapi.DeviceCategoryTypeEnergyManagementSystem},
 		model.DeviceTypeTypeEnergyManagementSystem,
 		[]model.EntityTypeType{model.EntityTypeTypeCEM},
-		9999, cert, time.Second*4)
+		9999, cert, time.Second*4, nil, nil)
 
 	serviceHandler := mocks.NewServiceReaderInterface(s.T())
 	serviceHandler.EXPECT().ServicePairingDetailUpdate(mock.Anything, mock.Anything).Return().Maybe()
@@ -115,6 +117,40 @@ func (s *ElectricalConnectionSuite) Test_Description() {
 	data, err = s.sut.GetDescriptionsForFilter(filter)
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), data)
+}
+
+func (s *ElectricalConnectionSuite) Test_GetOrAddIdForDescription() {
+	filter := model.ElectricalConnectionDescriptionDataType{}
+
+	data, err := s.sut.GetDescriptionsForFilter(filter)
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), data)
+
+	desc1 := model.ElectricalConnectionDescriptionDataType{
+		PowerSupplyType: util.Ptr(model.ElectricalConnectionVoltageTypeTypeDc),
+		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
+	}
+
+	eConnectionId, err := s.sut.GetOrAddIdForDescription(desc1)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
+
+	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
+
+	desc2 := model.ElectricalConnectionDescriptionDataType{
+		PowerSupplyType: util.Ptr(model.ElectricalConnectionVoltageTypeTypeAc),
+		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
+	}
+
+	eConnectionId2, err := s.sut.GetOrAddIdForDescription(desc2)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(2), *eConnectionId2)
+
+	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
 }
 
 func (s *ElectricalConnectionSuite) Test_ParameterDescription() {
@@ -253,4 +289,120 @@ func (s *ElectricalConnectionSuite) Test_UpdateCharacteristic() {
 	assert.NotNil(s.T(), data)
 	assert.Equal(s.T(), 1, len(data))
 	assert.Nil(s.T(), data[0].Value)
+}
+
+func (s *ElectricalConnectionSuite) Test_PermittedData() {
+	ids := []api.ElectricalConnectionPermittedValueSetForID{
+		{
+			ElectricalConnectionId: model.ElectricalConnectionIdType(0),
+			ParameterId:            model.ElectricalConnectionParameterIdType(0),
+			Data: model.ElectricalConnectionPermittedValueSetDataType{
+				PermittedValueSet: []model.ScaledNumberSetType{
+					{
+						Value: []model.ScaledNumberType{
+							*model.NewScaledNumberType(10),
+						},
+						Range: []model.ScaledNumberRangeType{
+							{
+								Min: model.NewScaledNumberType(0),
+								Max: model.NewScaledNumberType(100),
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	err := s.sut.UpdatePermittedValueSetForIds(ids)
+	assert.NotNil(s.T(), err)
+
+	filter := model.ElectricalConnectionParameterDescriptionDataType{
+		ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+		MeasurementId:          util.Ptr(model.MeasurementIdType(0)),
+		ScopeType:              util.Ptr(model.ScopeTypeTypeACPowerTotal),
+	}
+
+	data := []api.ElectricalConnectionPermittedValueSetForFilter{
+		{
+			Filter: filter,
+		},
+	}
+	err = s.sut.UpdatePermittedValueSetForFilters(data, nil, nil)
+	assert.NotNil(s.T(), err)
+
+	data = []api.ElectricalConnectionPermittedValueSetForFilter{
+		{
+			Data: model.ElectricalConnectionPermittedValueSetDataType{
+				ParameterId: util.Ptr(model.ElectricalConnectionParameterIdType(0)),
+			},
+			Filter: filter,
+		},
+	}
+	err = s.sut.UpdatePermittedValueSetForFilters(data, nil, nil)
+	assert.NotNil(s.T(), err)
+
+	pdId := s.sut.AddParameterDescription(filter)
+	assert.NotNil(s.T(), pdId)
+
+	filter.ParameterId = pdId
+
+	vsFilter := model.ElectricalConnectionPermittedValueSetDataType{
+		ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+		ParameterId:            pdId,
+	}
+	result, err := s.sut.GetPermittedValueSetForFilter(vsFilter)
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), result)
+
+	data = []api.ElectricalConnectionPermittedValueSetForFilter{
+		{
+			Data: model.ElectricalConnectionPermittedValueSetDataType{
+				PermittedValueSet: []model.ScaledNumberSetType{
+					{
+						Value: []model.ScaledNumberType{
+							*model.NewScaledNumberType(10),
+						},
+						Range: []model.ScaledNumberRangeType{
+							{
+								Min: model.NewScaledNumberType(0),
+								Max: model.NewScaledNumberType(100),
+							},
+						},
+					},
+				},
+			},
+			Filter: filter,
+		},
+	}
+	err = s.sut.UpdatePermittedValueSetForFilters(data, nil, nil)
+	assert.Nil(s.T(), err)
+
+	result, err = s.sut.GetPermittedValueSetForFilter(vsFilter)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), result)
+
+	vsFilter2 := model.ElectricalConnectionPermittedValueSetDataType{
+		ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(101)),
+		ParameterId:            pdId,
+	}
+	result, err = s.sut.GetPermittedValueSetForFilter(vsFilter2)
+	assert.Nil(s.T(), err)
+	assert.Nil(s.T(), result)
+
+	dataFilter := []api.ElectricalConnectionPermittedValueSetForFilter{}
+	deleteSelectors := &model.ElectricalConnectionPermittedValueSetListDataSelectorsType{
+		ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+		ParameterId:            pdId,
+	}
+	deleteElements := &model.ElectricalConnectionPermittedValueSetDataElementsType{
+		PermittedValueSet: &model.ElementTagType{},
+	}
+	err = s.sut.UpdatePermittedValueSetForFilters(dataFilter, deleteSelectors, deleteElements)
+	assert.Nil(s.T(), err)
+
+	result, err = s.sut.GetPermittedValueSetForFilter(vsFilter)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), result)
+	assert.Nil(s.T(), result[0].PermittedValueSet)
 }

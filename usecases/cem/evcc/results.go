@@ -3,6 +3,7 @@ package evcc
 import (
 	"fmt"
 
+	shipapi "github.com/enbility/ship-go/api"
 	"github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 )
@@ -16,7 +17,9 @@ func (e *EVCC) HandleResponse(responseMsg api.ResponseMessage) {
 	}
 
 	// handle errors coming from the remote EVSE entity
-	if responseMsg.FeatureLocal.Type() == model.FeatureTypeTypeDeviceDiagnosis {
+	// the local client feature is of type Generic, so check the remote server feature type
+	if responseMsg.FeatureRemote != nil &&
+		responseMsg.FeatureRemote.Type() == model.FeatureTypeTypeDeviceDiagnosis {
 		e.handleResultDeviceDiagnosis(responseMsg)
 	}
 }
@@ -52,6 +55,7 @@ func (e *EVCC) handleResultDeviceDiagnosis(responseMsg api.ResponseMessage) {
 		if result.Description != nil {
 			errorText = fmt.Sprintf("%s - %s", errorText, string(*result.Description))
 		}
-		e.service.DisconnectSKI(responseMsg.DeviceRemote.Ski(), errorText)
+		identity := shipapi.NewServiceIdentity(responseMsg.DeviceRemote.Ski(), "", "")
+		e.service.DisconnectService(identity, errorText)
 	}
 }

@@ -72,9 +72,27 @@ type CsLPCInterface interface {
 	//   - changeable: boolean if the client service can change this value
 	SetFailsafeDurationMinimum(duration time.Duration, changeable bool) (resultErr error)
 
+	// return the currently pending incoming device configuration writes
+	PendingDeviceConfigurations() map[model.MsgCounterType][]PendingDeviceConfiguration
+
+	// accept or deny an incoming device configuration writes
+	//
+	// parameters:
+	//  - msg: the incoming write message
+	//  - approve: if the write limit for msg should be approved or not
+	//  - reason: the reason why the approval is denied, otherwise an empty string
+	ApproveOrDenyDeviceConfiguration(msgCounter model.MsgCounterType, approve bool, reason string)
+
 	// Scenario 3
 
-	// this is automatically covered by the SPINE implementation
+	// start sending heartbeat from the local entity supporting this usecase
+	//
+	// the heartbeat is started by default when a non 0 timeout is set in the service configuration
+	StartHeartbeat()
+
+	// stop sending heartbeat from the local entity supporting this usecase
+	StopHeartbeat()
+
 	//
 	// returns true, if the last heartbeat is within 2 minutes, otherwise false
 	IsHeartbeatWithinDuration() bool

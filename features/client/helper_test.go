@@ -17,6 +17,7 @@ type featureFunctions struct {
 	featureType model.FeatureTypeType
 	functions   []model.FunctionType
 	partial     bool
+	readOnly    bool
 }
 
 type WriteMessageHandler struct {
@@ -162,6 +163,10 @@ func setupFeatures(
 				}
 			}
 
+			if item.readOnly {
+				write = nil
+			}
+
 			supportedFct := model.FunctionPropertyType{
 				Function: util.Ptr(function),
 				PossibleOperations: &model.PossibleOperationsType{
@@ -177,7 +182,7 @@ func setupFeatures(
 	}
 	data.FeatureInformation = features
 
-	remoteEntities, err := remoteDevice.AddEntityAndFeatures(true, data)
+	remoteEntities, err := remoteDevice.AddEntityAndFeatures(true, data, nil)
 	assert.Nil(t, err)
 	assert.NotNil(t, remoteEntities)
 	assert.NotEqual(t, 0, len(remoteEntities))

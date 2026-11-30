@@ -17,6 +17,32 @@ const (
 	EVChargeStateTypeFinished  EVChargeStateType = "finished"
 )
 
+type OptionalPowerConsumptionInfo struct {
+	PowerSequenceId model.PowerSequenceIdType
+	Power           *float64
+	MaxPower        *float64
+	State           model.PowerSequenceStateType
+	IsPausable      bool
+	IsStoppable     bool
+	StartTime       *time.Time
+}
+
+// manufacturer data type
+type ManufacturerData struct {
+	DeviceName                     string
+	DeviceCode                     string
+	SerialNumber                   string
+	SoftwareRevision               string
+	HardwareRevision               string
+	VendorName                     string
+	VendorCode                     string
+	BrandName                      string
+	PowerSource                    string
+	ManufacturerNodeIdentification string
+	ManufacturerLabel              string
+	ManufacturerDescription        string
+}
+
 // Defines a phase specific limit data set
 type LoadLimitsPhase struct {
 	Phase        model.ElectricalConnectionPhaseNameType // the phase
@@ -27,10 +53,11 @@ type LoadLimitsPhase struct {
 
 // Defines a limit data set
 type LoadLimit struct {
-	Duration     time.Duration // the duration of the limit,
-	IsChangeable bool          // if the value can be changed via write, ignored when writing data
-	IsActive     bool          // if the limit is active
-	Value        float64       // the limit
+	Duration       time.Duration // the duration of the limit,
+	IsChangeable   bool          // if the value can be changed via write, ignored when writing data
+	IsActive       bool          // if the limit is active
+	Value          float64       // the limit
+	DeleteDuration bool          // if the Duration (TimePeriod in SPINE) should be deleted (only used for write commands. Relevant for LPC & LPP only)
 }
 
 // identification
@@ -148,4 +175,22 @@ type IncentiveTariffDescription struct {
 type DurationSlotValue struct {
 	Duration time.Duration // Duration of this slot
 	Value    float64       // Energy Cost or Power Limit
+}
+
+type CompressorPowerConsumptionStateType string
+
+const (
+	CompressorPowerConsumptionStateAvailable CompressorPowerConsumptionStateType = "available"
+	CompressorPowerConsumptionStateScheduled CompressorPowerConsumptionStateType = "scheduled"
+	CompressorPowerConsumptionStateRunning   CompressorPowerConsumptionStateType = "running"
+	CompressorPowerConsumptionStatePaused    CompressorPowerConsumptionStateType = "paused"
+	CompressorPowerConsumptionStateCompleted CompressorPowerConsumptionStateType = "completed"
+	CompressorPowerConsumptionStateStopped   CompressorPowerConsumptionStateType = "stopped" // (aborted)
+)
+
+type PendingDeviceConfiguration struct {
+	Description       model.DeviceConfigurationKeyValueDescriptionDataType `json:"description"`
+	KeyName           model.DeviceConfigurationKeyNameType                 `json:"keyName"`
+	Value             *model.DeviceConfigurationKeyValueValueType          `json:"value,omitempty"`
+	IsValueChangeable *bool                                                `json:"isValueChangeable,omitempty"`
 }

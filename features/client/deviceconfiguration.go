@@ -61,9 +61,14 @@ func (d *DeviceConfiguration) WriteKeyValues(data []model.DeviceConfigurationKey
 
 	filters := []model.FilterType{*model.NewFilterTypePartial()}
 
-	// does the remote server feature not support partials?
+	// the remote server feature must advertise write support
 	operation := d.featureRemote.Operations()[model.FunctionTypeDeviceConfigurationKeyValueListData]
-	if operation == nil || !operation.WritePartial() {
+	if operation == nil || !operation.Write() {
+		return nil, api.ErrOperationOnFunctionNotSupported
+	}
+
+	// does the remote server feature not support partials?
+	if !operation.WritePartial() {
 		filters = nil
 		// we need to send all data
 		updateData := &model.DeviceConfigurationKeyValueListDataType{
@@ -84,7 +89,8 @@ func (d *DeviceConfiguration) WriteKeyValues(data []model.DeviceConfigurationKey
 	if filters != nil {
 		cmd.Filter = filters
 		cmd.Function = util.Ptr(model.FunctionTypeDeviceConfigurationKeyValueListData)
+		return d.remoteDevice.Sender().Write(d.featureLocal.Address(), d.featureRemote.Address(), cmd)
 	}
 
-	return d.remoteDevice.Sender().Write(d.featureLocal.Address(), d.featureRemote.Address(), cmd)
+	return d.writeFullList(model.FunctionTypeDeviceConfigurationKeyValueListData, cmd.DeviceConfigurationKeyValueListData, cmd)
 }

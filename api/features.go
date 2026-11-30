@@ -115,7 +115,7 @@ type ElectricalConnectionCommonInterface interface {
 
 	// Get the min, max, default current limits for each phase
 	GetPhaseCurrentLimits(measDesc []model.MeasurementDescriptionDataType) (
-		resultMin []float64, resultMax []float64, resultDefault []float64, resultErr error)
+		resultMin map[model.ElectricalConnectionPhaseNameType]float64, resultMax map[model.ElectricalConnectionPhaseNameType]float64, resultDefault map[model.ElectricalConnectionPhaseNameType]float64, resultErr error)
 
 	// Adjust a value to be within the permitted value range
 	AdjustValueToBeWithinPermittedValuesForParameterId(

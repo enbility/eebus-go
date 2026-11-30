@@ -24,7 +24,17 @@ func (u *UseCaseBase) HandleEvent(payload spineapi.EventPayload) {
 }
 
 func (u *UseCaseBase) deviceOrEntityRemoved(payload spineapi.EventPayload) bool {
-	if internal.IsDeviceDisconnected(payload) || internal.IsEntityDisconnected(payload) {
+	if payload.EventType == spineapi.EventTypeDeviceChange &&
+		payload.ChangeType == spineapi.ElementChangeRemove &&
+		payload.Device != nil &&
+		payload.Entity == nil {
+		// device was disconnected, remove all usecases related to this device
+		u.removeDeviceFromAvailableEntityScenarios(payload.Device)
+		return true
+	}
+
+	if internal.IsEntityRemoved(payload) {
+		// entity was disconnected, remove all usecases related to this entity
 		u.removeEntityFromAvailableEntityScenarios(payload.Entity)
 		return true
 	}
@@ -45,14 +55,12 @@ func (u *UseCaseBase) useCaseDataUpdate(
 		}
 
 		for _, support := range uc.UseCaseSupport {
-			// UseCaseAvailable should only be checkd for client functionality
-			// of a use acse. But as there are devices (e.g. Porsche PMCC) that
-			// also use it for the server side, we need to check it always.
+			// Per SPINE-TS-UCD-01 (TC_SPINE_RTC_003), the client (EG) side must
+			// ignore the UseCaseAvailable flag entirely and proceed with setup,
+			// even when the remote server reports UseCaseAvailable=false.
 			if support.UseCaseName == nil ||
 				*support.UseCaseName != u.UseCaseName ||
-				support.ScenarioSupport == nil &&
-					len(support.ScenarioSupport) == 0 ||
-				(support.UseCaseAvailable != nil && !*support.UseCaseAvailable) {
+				support.ScenarioSupport == nil {
 				continue
 			}
 
@@ -81,7 +89,7 @@ func (u *UseCaseBase) useCaseDataUpdate(
 			}
 
 			for _, entity := range entitiesToCheck {
-				if !slices.Contains(u.validEntityTypes, entity.EntityType()) {
+				if !u.allEntityTypesValid && !slices.Contains(u.validEntityTypes, entity.EntityType()) {
 					continue
 				}
 

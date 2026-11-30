@@ -37,7 +37,7 @@ type EgLPPInterface interface {
 	WriteProductionLimit(
 		entity spineapi.EntityRemoteInterface,
 		limit LoadLimit,
-		resultCB func(result model.ResultDataType),
+		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
 	) (*model.MsgCounterType, error)
 
 	// Scenario 2
@@ -65,8 +65,6 @@ type EgLPPInterface interface {
 	// parameters:
 	//   - entity: the entity of the e.g. EVSE
 	//
-	// return values:
-	//   - negative values are used for production
 	FailsafeDurationMinimum(entity spineapi.EntityRemoteInterface) (time.Duration, error)
 
 	// send new Failsafe Duration Minimum
@@ -78,7 +76,18 @@ type EgLPPInterface interface {
 
 	// Scenario 3
 
-	// this is automatically covered by the SPINE implementation
+	// start sending heartbeat from the local entity supporting this usecase
+	//
+	// the heartbeat is started by default when a non 0 timeout is set in the service configuration
+	StartHeartbeat()
+
+	// stop sending heartbeat from the local entity supporting this usecase
+	StopHeartbeat()
+
+	// check wether there was a heartbeat received within the last 2 minutes
+	//
+	// returns true, if the last heartbeat is within 2 minutes, otherwise false
+	IsHeartbeatWithinDuration(entity spineapi.EntityRemoteInterface) bool
 
 	// Scenario 4
 

@@ -51,7 +51,7 @@ func (e *LPC) ConsumptionLimit(entity spineapi.EntityRemoteInterface) (
 		ScopeType:      util.Ptr(model.ScopeTypeTypeActivePowerLimit),
 	}
 	limitDescriptions, err := loadControl.GetLimitDescriptionsForFilter(filter)
-	if err != nil || len(limitDescriptions) != 1 {
+	if err != nil || len(limitDescriptions) != 1 || limitDescriptions[0].LimitId == nil {
 		return
 	}
 
@@ -83,7 +83,7 @@ func (e *LPC) ConsumptionLimit(entity spineapi.EntityRemoteInterface) (
 func (e *LPC) WriteConsumptionLimit(
 	entity spineapi.EntityRemoteInterface,
 	limit ucapi.LoadLimit,
-	resultCB func(result model.ResultDataType),
+	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
 ) (*model.MsgCounterType, error) {
 	if !e.IsCompatibleEntityType(entity) {
 		return nil, api.ErrNoCompatibleEntity
@@ -147,7 +147,7 @@ func (e *LPC) WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRem
 		KeyName: &keyname,
 	}
 	data, err := deviceConfiguration.GetKeyValueDescriptionsForFilter(filter)
-	if err != nil || data == nil || len(data) != 1 {
+	if err != nil || len(data) != 1 {
 		return nil, api.ErrDataNotAvailable
 	}
 
@@ -234,6 +234,36 @@ func (e *LPC) WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface
 	return msgCounter, err
 }
 
+// Scenario 3
+
+// start sending heartbeat from the local entity supporting this usecase
+//
+// the heartbeat is started by default when a non 0 timeout is set in the service configuration
+func (e *LPC) StartHeartbeat() {
+	if hm := e.LocalEntity.HeartbeatManager(); hm != nil {
+		_ = hm.StartHeartbeat()
+	}
+}
+
+// stop sending heartbeat from the local CEM entity
+func (e *LPC) StopHeartbeat() {
+	if hm := e.LocalEntity.HeartbeatManager(); hm != nil {
+		hm.StopHeartbeat()
+	}
+}
+
+// check wether there was a heartbeat received within the last 2 minutes
+//
+// returns true, if the last heartbeat is within 2 minutes, otherwise false
+func (e *LPC) IsHeartbeatWithinDuration(entity spineapi.EntityRemoteInterface) bool {
+	lf, err := client.NewDeviceDiagnosis(e.LocalEntity, entity)
+	if err != nil {
+		return false
+	}
+
+	return lf.IsHeartbeatWithinDuration(2 * time.Minute)
+}
+
 // Scenario 4
 
 // return nominal maximum active (real) power the Controllable System is
@@ -262,19 +292,18 @@ func (e *LPC) ConsumptionNominalMax(entity spineapi.EntityRemoteInterface) (floa
 	return data[0].Value.GetValue(), nil
 }
 
-// returns the characteristictype depending on the remote entities device devicetype
+// returns the characteristictype depending on the remote entities entitytype
 func (e *LPC) characteristicType(entity spineapi.EntityRemoteInterface) model.ElectricalConnectionCharacteristicTypeType {
-	// According to LPC V1.0 2.2, lines 400ff:
-	// - a HEMS provides contractual consumption nominal max
-	// - any other devices provides power consupmtion nominal max
+	// According to LPC V1.0 2.6.4, lines 666-669:
+	// - a CEM provides contractual consumption nominal max
+	// - any other entity provides power consupmtion nominal max
 	characteristic := model.ElectricalConnectionCharacteristicTypeTypePowerConsumptionNominalMax
 
-	if entity == nil || entity.Device() == nil {
+	if entity == nil {
 		return characteristic
 	}
 
-	deviceType := entity.Device().DeviceType()
-	if deviceType == nil || *deviceType == model.DeviceTypeTypeEnergyManagementSystem {
+	if entity.EntityType() == model.EntityTypeTypeCEM {
 		characteristic = model.ElectricalConnectionCharacteristicTypeTypeContractualConsumptionNominalMax
 	}
 

@@ -3,6 +3,7 @@ package lpc
 import (
 	"time"
 
+	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -123,7 +124,7 @@ func (s *EgLPCSuite) Test_WriteLoadControlLimit() {
 	assert.Nil(s.T(), err)
 
 	limit.Duration = time.Duration(time.Hour * 2)
-	_, err = s.sut.WriteConsumptionLimit(s.monitoredEntity, limit, func(result model.ResultDataType) {})
+	_, err = s.sut.WriteConsumptionLimit(s.monitoredEntity, limit, func(result model.ResultDataType, msgCounter model.MsgCounterType) {})
 	assert.Nil(s.T(), err)
 }
 
@@ -332,6 +333,41 @@ func (s *EgLPCSuite) Test_WriteFailsafeDurationMinimum() {
 	assert.NotNil(s.T(), err)
 }
 
+func (s *EgLPCSuite) Test_Heartbeat() {
+	remoteDiagServer := s.monitoredEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
+	assert.NotNil(s.T(), remoteDiagServer)
+
+	var err error
+	heartbeatDiag, err := client.NewDeviceDiagnosis(s.sut.LocalEntity, s.monitoredEntity)
+	assert.NotNil(s.T(), heartbeatDiag)
+	assert.Nil(s.T(), err)
+
+	// add heartbeat data to the remoteDiagServer
+	timestamp := time.Now().Add(-time.Second * 121)
+	data := &model.DeviceDiagnosisHeartbeatDataType{
+		Timestamp:        model.NewAbsoluteOrRelativeTimeTypeFromTime(timestamp),
+		HeartbeatCounter: util.Ptr(uint64(1)),
+		HeartbeatTimeout: model.NewDurationType(time.Second * 120),
+	}
+	_, err1 := remoteDiagServer.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	assert.Nil(s.T(), err1)
+
+	value := s.sut.IsHeartbeatWithinDuration(s.monitoredEntity)
+	assert.False(s.T(), value)
+
+	timestamp = time.Now()
+	data.Timestamp = model.NewAbsoluteOrRelativeTimeTypeFromTime(timestamp)
+
+	_, err1 = remoteDiagServer.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	assert.Nil(s.T(), err1)
+
+	value = s.sut.IsHeartbeatWithinDuration(s.monitoredEntity)
+	assert.True(s.T(), value)
+
+	s.sut.StopHeartbeat()
+	s.sut.StartHeartbeat()
+}
+
 func (s *EgLPCSuite) Test_PowerConsumptionNominalMax() {
 	data, err := s.sut.ConsumptionNominalMax(s.mockRemoteEntity)
 	assert.NotNil(s.T(), err)
@@ -347,7 +383,7 @@ func (s *EgLPCSuite) Test_PowerConsumptionNominalMax() {
 				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
 				CharacteristicId:       util.Ptr(model.ElectricalConnectionCharacteristicIdType(0)),
 				CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
-				CharacteristicType:     util.Ptr(model.ElectricalConnectionCharacteristicTypeTypePowerConsumptionNominalMax),
+				CharacteristicType:     util.Ptr(model.ElectricalConnectionCharacteristicTypeTypeContractualConsumptionNominalMax),
 				Value:                  model.NewScaledNumberType(8000),
 			},
 		},
@@ -367,7 +403,7 @@ func (s *EgLPCSuite) Test_PowerConsumptionNominalMax() {
 				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
 				CharacteristicId:       util.Ptr(model.ElectricalConnectionCharacteristicIdType(0)),
 				CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
-				CharacteristicType:     util.Ptr(model.ElectricalConnectionCharacteristicTypeTypeContractualConsumptionNominalMax),
+				CharacteristicType:     util.Ptr(model.ElectricalConnectionCharacteristicTypeTypePowerConsumptionNominalMax),
 				Value:                  model.NewScaledNumberType(8000),
 			},
 		},

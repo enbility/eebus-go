@@ -118,7 +118,7 @@ func (s *CsLPCSuite) Test_Failsafe() {
 	assert.Nil(s.T(), err)
 }
 
-func (s *CsLPCSuite) Test_IsHeartbeatWithinDuration() {
+func (s *CsLPCSuite) Test_Heartbeat() {
 	assert.Nil(s.T(), s.sut.heartbeatDiag)
 
 	value := s.sut.IsHeartbeatWithinDuration()
@@ -129,7 +129,7 @@ func (s *CsLPCSuite) Test_IsHeartbeatWithinDuration() {
 
 	var err error
 	s.sut.heartbeatDiag, err = client.NewDeviceDiagnosis(s.sut.LocalEntity, s.monitoredEntity)
-	assert.NotNil(s.T(), remoteDiagServer)
+	assert.NotNil(s.T(), s.sut.heartbeatDiag)
 	assert.Nil(s.T(), err)
 
 	// add heartbeat data to the remoteDiagServer
@@ -153,6 +153,9 @@ func (s *CsLPCSuite) Test_IsHeartbeatWithinDuration() {
 
 	value = s.sut.IsHeartbeatWithinDuration()
 	assert.True(s.T(), value)
+
+	s.sut.StopHeartbeat()
+	s.sut.StartHeartbeat()
 }
 
 func (s *CsLPCSuite) Test_ConsumptionNominalMax() {
@@ -166,4 +169,47 @@ func (s *CsLPCSuite) Test_ConsumptionNominalMax() {
 	value, err = s.sut.ConsumptionNominalMax()
 	assert.Equal(s.T(), 10.0, value)
 	assert.Nil(s.T(), err)
+}
+
+func (s *CsLPCSuite) Test_PendingDeviceConfigurations() {
+	data := s.sut.PendingDeviceConfigurations()
+	assert.Equal(s.T(), 0, len(data))
+
+	msgCounter := model.MsgCounterType(500)
+
+	msg := &spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(msgCounter),
+		},
+		Cmd: model.CmdType{
+			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
+				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
+					{
+						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(0)),
+						Value: &model.DeviceConfigurationKeyValueValueType{
+							ScaledNumber: model.NewScaledNumberType(1000),
+						},
+						IsValueChangeable: util.Ptr(true),
+					},
+				},
+			},
+		},
+		DeviceRemote: s.remoteDevice,
+		EntityRemote: s.monitoredEntity,
+	}
+
+	s.sut.deviceConfigurationWriteCB(msg)
+
+	data = s.sut.PendingDeviceConfigurations()
+	assert.Equal(s.T(), 1, len(data))
+
+	s.sut.ApproveOrDenyDeviceConfiguration(model.MsgCounterType(499), true, "")
+
+	data = s.sut.PendingDeviceConfigurations()
+	assert.Equal(s.T(), 1, len(data))
+
+	s.sut.ApproveOrDenyDeviceConfiguration(msgCounter, false, "leave me alone")
+
+	data = s.sut.PendingDeviceConfigurations()
+	assert.Equal(s.T(), 0, len(data))
 }

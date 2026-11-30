@@ -1,10 +1,11 @@
 # eebus-go
 
-[![Build Status](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=main)](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=main)
+[![Build Status](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=dev)](https://github.com/enbility/eebus-go/actions/workflows/default.yml/badge.svg?branch=dev)
 [![GoDoc](https://img.shields.io/badge/godoc-reference-5272B4)](https://godoc.org/github.com/enbility/eebus-go)
-[![Coverage Status](https://coveralls.io/repos/github/enbility/eebus-go/badge.svg?branch=main)](https://coveralls.io/github/enbility/eebus-go?branch=main)
+[![Coverage Status](https://coveralls.io/repos/github/enbility/eebus-go/badge.svg?branch=dev)](https://coveralls.io/github/enbility/eebus-go?branch=dev)
 [![Go report](https://goreportcard.com/badge/github.com/enbility/eebus-go)](https://goreportcard.com/report/github.com/enbility/eebus-go)
 [![CodeFactor](https://www.codefactor.io/repository/github/enbility/eebus-go/badge)](https://www.codefactor.io/repository/github/enbility/eebus-go)
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/enbility/eebus-go)
 
 This library provides a foundation for implementing [EEBUS](https://eebus.org) use cases in [go](https://golang.org). It uses the SHIP implementation [ship-go](https://github.com/enbility/ship-go) and the SPINE implementation [spine-go](https://github.com/enbility/spine-go). Both repositories started as part of this repository, before they were moved into their own separate repositories and go packages.
 
@@ -29,57 +30,86 @@ The supported functionality contains:
 - `service`: central package which provides access to SHIP and SPINE. Use this to create the EEBUS service, its configuration and connect to remote EEBUS services
 - `usecases`: containing actor and use case based implementations with use case scenario based APIs and events
 
-## Usage
+## Examples
 
-The included small demo applications do not implement any usecases and thus will end the connection once it reached exchanging usecase information.
+The examples folder contains a few demo applications using this stack. These do **not** provide complete implementations of any use case, but are intended as usage guidelines for the eebus-go stack in general and to have a quick demo.
 
-Services with implemented use cases will be implemented in different repositories and are also early work in progress:
+Therefore, please do not expect any of these examples to provide any meaningful functionality on their own, but instead view them as rough guidelines on the functionality you could implement using the eebus-go stack.
 
-- [HEMS](https://github.com/enbility/cemd)
+### Controlbox
+
+This includes example code for sending an LPC limit 5 seconds after connecting to a compatible device that can receive LPC limits.
+
+#### First Run
+
+```sh
+go run examples/controlbox/main.go -port 4713
+```
+
+`4713` is the example server port that this process should listen on
+
+The certificate and key and the local SKI will be generated and printed. You should then save the certificate and the key to a file.
+
+#### General Usage
+
+```sh
+Usage: go run examples/controlbox/main.go -port <serverport> [-certpath <certfile>] [-keypath <keyfile>] [-remoteski <remoteski>] [-target <pairing target>] [-target <pairing target>...]
+```
+
+- `remoteski` is the SKI of the remote device or service you want to connect to
+- `certfile` is a local file containing the generated certificate in the first usage run
+- `keyfile` is a local file containing the generated key in the first usage run
+- `pairing target` can be a SHIP QR Code or in this format: `SKI=...,Fingerprint=...,ShipID=...,Secret=hex`
 
 ### HEMS
 
+This includes example code for accepting LPC and LPP limits from a control box, receiving and printing data to the console from battery (VABD) and pv inverters (VAPD) and grid connection point data (MGCP).
+
 #### First Run
 
 ```sh
-go run cmd/hems/main.go 4715
+go run examples/hems/main.go -port 4714
 ```
 
-`4715` is the example server port that this process should use
+`4714` is the example server port that this process should listen on
 
 The certificate and key and the local SKI will be generated and printed. You should then save the certificate and the key to a file.
 
 #### General Usage
 
 ```sh
-Usage: go run cmd/hems/main.go <serverport> <remoteski> <certfile> <keyfile>
+Usage: go run examples/hems/main.go -port <serverport> [-certpath <certfile>] [-keypath <keyfile>] [-remoteski <remoteski>] [-secret <secret>]
 ```
 
 - `remoteski` is the SKI of the remote device or service you want to connect to
 - `certfile` is a local file containing the generated certificate in the first usage run
 - `keyfile` is a local file containing the generated key in the first usage run
+- `secret` is a hexadecimal secret key as specified by SHIP Pairing Service Specificiation
 
 ### EVSE
 
+This includes example code for accepting LPC from a control box.
+
 #### First Run
 
 ```sh
-go run cmd/hems/main.go 4715
+go run examples/hems/main.go -port 4715
 ```
 
-`4715` is the example server port that this process should use
+`4715` is the example server port that this process should listen on
 
 The certificate and key and the local SKI will be generated and printed. You should then save the certificate and the key to a file.
 
 #### General Usage
 
 ```sh
-Usage: go run cmd/evse/main.go <serverport> <remoteski> <certfile> <keyfile>
+Usage: go run examples/evse/main.go -port <serverport> [-certpath <certfile>] [-keypath <keyfile>] [-remoteski <remoteski>] [-secret <secret>]
 ```
 
 - `remoteski` is the SKI of the remote device or service you want to connect to
 - `certfile` is a local file containing the generated certificate in the first usage run
 - `keyfile` is a local file containing the generated key in the first usage run
+- `secret` is a hexadecimal secret key as specified by SHIP Pairing Service Specificiation
 
 ### Explanation
 
