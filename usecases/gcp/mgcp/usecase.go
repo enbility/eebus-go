@@ -29,6 +29,26 @@ type MGCP struct {
 	acFrequency              *model.MeasurementIdType
 }
 
+// phase names used as map keys for the entries of MGCP.acCurrent
+var acCurrentPhaseNames = [3]model.ElectricalConnectionPhaseNameType{
+	model.ElectricalConnectionPhaseNameTypeA,
+	model.ElectricalConnectionPhaseNameTypeB,
+	model.ElectricalConnectionPhaseNameTypeC,
+}
+
+// phase names used as map keys for the entries of MGCP.acVoltage
+//
+// the phase C to A voltage uses "ac", matching the key the client side
+// MeasurementPhaseSpecificDataForFilter computes for this phase pair
+var acVoltagePhaseNames = [6]model.ElectricalConnectionPhaseNameType{
+	model.ElectricalConnectionPhaseNameTypeA,
+	model.ElectricalConnectionPhaseNameTypeB,
+	model.ElectricalConnectionPhaseNameTypeC,
+	model.ElectricalConnectionPhaseNameTypeAb,
+	model.ElectricalConnectionPhaseNameTypeBc,
+	model.ElectricalConnectionPhaseNameTypeAc,
+}
+
 // creates a new MGCP usecase instance for a MonitoredUnit entity
 //
 // parameters:

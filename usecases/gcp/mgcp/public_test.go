@@ -127,7 +127,11 @@ func (s *GcpMpcgSuite) Test_CurrentPerPhase() {
 
 	currentPerPhases, err := s.sut.CurrentPerPhase()
 	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), []float64{5.0, 6.0, 7.0}, currentPerPhases)
+	assert.Equal(s.T(), map[model.ElectricalConnectionPhaseNameType]float64{
+		model.ElectricalConnectionPhaseNameTypeA: 5.0,
+		model.ElectricalConnectionPhaseNameTypeB: 6.0,
+		model.ElectricalConnectionPhaseNameTypeC: 7.0,
+	}, currentPerPhases)
 
 	// Test client getter
 	filter := model.MeasurementDescriptionDataType{
@@ -155,7 +159,14 @@ func (s *GcpMpcgSuite) Test_VoltagePerPhase() {
 
 	voltagePerPhases, err := s.sut.VoltagePerPhase()
 	assert.Nil(s.T(), err)
-	assert.Equal(s.T(), []float64{5.0, 6.0, 7.0, 8.0, 9.0, 10.0}, voltagePerPhases)
+	assert.Equal(s.T(), map[model.ElectricalConnectionPhaseNameType]float64{
+		model.ElectricalConnectionPhaseNameTypeA:  5.0,
+		model.ElectricalConnectionPhaseNameTypeB:  6.0,
+		model.ElectricalConnectionPhaseNameTypeC:  7.0,
+		model.ElectricalConnectionPhaseNameTypeAb: 8.0,
+		model.ElectricalConnectionPhaseNameTypeBc: 9.0,
+		model.ElectricalConnectionPhaseNameTypeAc: 10.0,
+	}, voltagePerPhases)
 
 	// Test client getter
 	filter := model.MeasurementDescriptionDataType{

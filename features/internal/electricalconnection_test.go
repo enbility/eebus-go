@@ -872,9 +872,10 @@ func (s *ElectricalConnectionSuite) Test_EVCurrentLimits() {
 			assert.Equal(s.T(), len(tc.permitted), len(maxData))
 			assert.Equal(s.T(), len(tc.permitted), len(defaultData))
 			for index, item := range tc.permitted {
-				assert.Equal(s.T(), item.expectedMinValue, minData[index])
-				assert.Equal(s.T(), item.expectedMaxValue, maxData[index])
-				assert.Equal(s.T(), item.expectedDefaultValue, defaultData[index])
+				phase := internal.PhaseNameMapping[index]
+				assert.Equal(s.T(), item.expectedMinValue, minData[phase])
+				assert.Equal(s.T(), item.expectedMaxValue, maxData[phase])
+				assert.Equal(s.T(), item.expectedDefaultValue, defaultData[phase])
 			}
 
 			minData, maxData, defaultData, err = s.remoteSut.GetPhaseCurrentLimits(measData.MeasurementDescriptionData)
@@ -884,9 +885,10 @@ func (s *ElectricalConnectionSuite) Test_EVCurrentLimits() {
 			assert.Equal(s.T(), len(tc.permitted), len(maxData))
 			assert.Equal(s.T(), len(tc.permitted), len(defaultData))
 			for index, item := range tc.permitted {
-				assert.Equal(s.T(), item.expectedMinValue, minData[index])
-				assert.Equal(s.T(), item.expectedMaxValue, maxData[index])
-				assert.Equal(s.T(), item.expectedDefaultValue, defaultData[index])
+				phase := internal.PhaseNameMapping[index]
+				assert.Equal(s.T(), item.expectedMinValue, minData[phase])
+				assert.Equal(s.T(), item.expectedMaxValue, maxData[phase])
+				assert.Equal(s.T(), item.expectedDefaultValue, defaultData[phase])
 			}
 		})
 	}

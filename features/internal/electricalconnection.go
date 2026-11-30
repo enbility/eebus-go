@@ -208,7 +208,11 @@ var PhaseNameMapping = []model.ElectricalConnectionPhaseNameType{
 
 // Get the min, max, default current limits for each phase
 func (e *ElectricalConnectionCommon) GetPhaseCurrentLimits(measurementDescs []model.MeasurementDescriptionDataType) (
-	resultMin []float64, resultMax []float64, resultDefault []float64, resultErr error) {
+	resultMin map[model.ElectricalConnectionPhaseNameType]float64, resultMax map[model.ElectricalConnectionPhaseNameType]float64, resultDefault map[model.ElectricalConnectionPhaseNameType]float64, resultErr error) {
+	resultMin = make(map[model.ElectricalConnectionPhaseNameType]float64)
+	resultMax = make(map[model.ElectricalConnectionPhaseNameType]float64)
+	resultDefault = make(map[model.ElectricalConnectionPhaseNameType]float64)
+
 	for _, phaseName := range PhaseNameMapping {
 		// electricalParameterDescription contains the measured phase for each measurementId
 		filter := model.ElectricalConnectionParameterDescriptionDataType{
@@ -249,9 +253,12 @@ func (e *ElectricalConnectionCommon) GetPhaseCurrentLimits(measurementDescs []mo
 			// but as this value is only properly provided via VAS the
 			// currrent min values can not be trusted.
 
-			resultMin = append(resultMin, dataMin)
-			resultMax = append(resultMax, dataMax)
-			resultDefault = append(resultDefault, dataDefault)
+			resultMin[phaseName] = dataMin
+			resultMax[phaseName] = dataMax
+			resultDefault[phaseName] = dataDefault
+
+			// only one current limit per phase is expected
+			break
 		}
 	}
 

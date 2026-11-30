@@ -533,39 +533,39 @@ func (_c *ElectricalConnectionCommonInterface_GetPermittedValueSetForFilter_Call
 }
 
 // GetPhaseCurrentLimits provides a mock function for the type ElectricalConnectionCommonInterface
-func (_mock *ElectricalConnectionCommonInterface) GetPhaseCurrentLimits(measDesc []model.MeasurementDescriptionDataType) ([]float64, []float64, []float64, error) {
+func (_mock *ElectricalConnectionCommonInterface) GetPhaseCurrentLimits(measDesc []model.MeasurementDescriptionDataType) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error) {
 	ret := _mock.Called(measDesc)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetPhaseCurrentLimits")
 	}
 
-	var r0 []float64
-	var r1 []float64
-	var r2 []float64
+	var r0 map[model.ElectricalConnectionPhaseNameType]float64
+	var r1 map[model.ElectricalConnectionPhaseNameType]float64
+	var r2 map[model.ElectricalConnectionPhaseNameType]float64
 	var r3 error
-	if returnFunc, ok := ret.Get(0).(func([]model.MeasurementDescriptionDataType) ([]float64, []float64, []float64, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func([]model.MeasurementDescriptionDataType) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error)); ok {
 		return returnFunc(measDesc)
 	}
-	if returnFunc, ok := ret.Get(0).(func([]model.MeasurementDescriptionDataType) []float64); ok {
+	if returnFunc, ok := ret.Get(0).(func([]model.MeasurementDescriptionDataType) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r0 = returnFunc(measDesc)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]float64)
+			r0 = ret.Get(0).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func([]model.MeasurementDescriptionDataType) []float64); ok {
+	if returnFunc, ok := ret.Get(1).(func([]model.MeasurementDescriptionDataType) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r1 = returnFunc(measDesc)
 	} else {
 		if ret.Get(1) != nil {
-			r1 = ret.Get(1).([]float64)
+			r1 = ret.Get(1).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
-	if returnFunc, ok := ret.Get(2).(func([]model.MeasurementDescriptionDataType) []float64); ok {
+	if returnFunc, ok := ret.Get(2).(func([]model.MeasurementDescriptionDataType) map[model.ElectricalConnectionPhaseNameType]float64); ok {
 		r2 = returnFunc(measDesc)
 	} else {
 		if ret.Get(2) != nil {
-			r2 = ret.Get(2).([]float64)
+			r2 = ret.Get(2).(map[model.ElectricalConnectionPhaseNameType]float64)
 		}
 	}
 	if returnFunc, ok := ret.Get(3).(func([]model.MeasurementDescriptionDataType) error); ok {
@@ -600,12 +600,12 @@ func (_c *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call) Run(ru
 	return _c
 }
 
-func (_c *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call) Return(resultMin []float64, resultMax []float64, resultDefault []float64, resultErr error) *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call {
+func (_c *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call) Return(resultMin map[model.ElectricalConnectionPhaseNameType]float64, resultMax map[model.ElectricalConnectionPhaseNameType]float64, resultDefault map[model.ElectricalConnectionPhaseNameType]float64, resultErr error) *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call {
 	_c.Call.Return(resultMin, resultMax, resultDefault, resultErr)
 	return _c
 }
 
-func (_c *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call) RunAndReturn(run func(measDesc []model.MeasurementDescriptionDataType) ([]float64, []float64, []float64, error)) *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call {
+func (_c *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call) RunAndReturn(run func(measDesc []model.MeasurementDescriptionDataType) (map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, map[model.ElectricalConnectionPhaseNameType]float64, error)) *ElectricalConnectionCommonInterface_GetPhaseCurrentLimits_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -58,7 +58,7 @@ type GcpMGCPInterface interface {
 	// possible errors:
 	//   - ErrMissingData if the id is not available
 	//   - and others
-	CurrentPerPhase() ([]float64, error)
+	CurrentPerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error)
 
 	// Scenario 6
 
@@ -67,7 +67,7 @@ type GcpMGCPInterface interface {
 	// possible errors:
 	//   - ErrMissingData if the id is not available
 	//   - and others
-	VoltagePerPhase() ([]float64, error)
+	VoltagePerPhase() (map[model.ElectricalConnectionPhaseNameType]float64, error)
 
 	// Scenario 7
 
