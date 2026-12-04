@@ -121,6 +121,7 @@ func (e *LPP) PendingProductionLimits() map[model.MsgCounterType]ucapi.LoadLimit
 			}
 
 			limit := ucapi.LoadLimit{}
+			limit.DeleteDuration = internal.LoadControlDurationDeleted(&msg.Cmd, limitId)
 
 			if item.TimePeriod != nil {
 				if duration, err := item.TimePeriod.GetDuration(); err == nil {

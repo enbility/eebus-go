@@ -57,7 +57,7 @@ type LoadLimit struct {
 	IsChangeable   bool          // if the value can be changed via write, ignored when writing data
 	IsActive       bool          // if the limit is active
 	Value          float64       // the limit
-	DeleteDuration bool          // if the Duration (TimePeriod in SPINE) should be deleted (only used for write commands. Relevant for LPC & LPP only)
+	DeleteDuration bool          // if the Duration (TimePeriod in SPINE) should be deleted (only used for incoming and outgoing write commands. Relevant for LPC & LPP only)
 }
 
 // identification

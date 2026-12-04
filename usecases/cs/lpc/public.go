@@ -119,6 +119,7 @@ func (e *LPC) PendingConsumptionLimits() map[model.MsgCounterType]ucapi.LoadLimi
 			}
 
 			limit := ucapi.LoadLimit{}
+			limit.DeleteDuration = internal.LoadControlDurationDeleted(&msg.Cmd, limitId)
 
 			if item.TimePeriod != nil {
 				if duration, err := item.TimePeriod.GetDuration(); err == nil {

@@ -11,6 +11,30 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
+func TestLoadControlDurationDeleted(t *testing.T) {
+	deleteControl := &model.CmdControlType{Delete: &model.ElementTagType{}}
+	period := &model.LoadControlLimitDataElementsType{TimePeriod: &model.TimePeriodElementsType{}}
+	tests := []struct {
+		name   string
+		filter model.FilterType
+		want   bool
+	}{
+		{"matching selector", model.FilterType{CmdControl: deleteControl, LoadControlLimitListDataSelectors: &model.LoadControlLimitListDataSelectorsType{LimitId: util.Ptr(model.LoadControlLimitIdType(1))}, LoadControlLimitDataElements: period}, true},
+		{"different selector", model.FilterType{CmdControl: deleteControl, LoadControlLimitListDataSelectors: &model.LoadControlLimitListDataSelectorsType{LimitId: util.Ptr(model.LoadControlLimitIdType(2))}, LoadControlLimitDataElements: period}, false},
+		{"no selector", model.FilterType{CmdControl: deleteControl, LoadControlLimitDataElements: period}, true},
+		{"empty selector", model.FilterType{CmdControl: deleteControl, LoadControlLimitListDataSelectors: &model.LoadControlLimitListDataSelectorsType{}, LoadControlLimitDataElements: period}, true},
+		{"other element", model.FilterType{CmdControl: deleteControl, LoadControlLimitDataElements: &model.LoadControlLimitDataElementsType{Value: &model.ScaledNumberElementsType{}}}, false},
+		{"no elements", model.FilterType{CmdControl: deleteControl}, false},
+		{"partial filter", model.FilterType{CmdControl: &model.CmdControlType{Partial: &model.ElementTagType{}}, LoadControlLimitDataElements: period}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cmd := &model.CmdType{Filter: []model.FilterType{tt.filter}}
+			assert.Equal(t, tt.want, LoadControlDurationDeleted(cmd, 1))
+		})
+	}
+}
+
 func (s *InternalSuite) Test_LoadControlLimits() {
 	var data []ucapi.LoadLimitsPhase
 	var err error

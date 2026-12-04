@@ -65,6 +65,15 @@ func (s *CsLPPSuite) Test_PendingProductionLimits() {
 
 	data = s.sut.PendingProductionLimits()
 	assert.Equal(s.T(), 1, len(data))
+	assert.False(s.T(), data[msgCounter].DeleteDuration)
+
+	msg.Cmd.Filter = []model.FilterType{{
+		CmdControl:                        &model.CmdControlType{Delete: &model.ElementTagType{}},
+		LoadControlLimitListDataSelectors: &model.LoadControlLimitListDataSelectorsType{LimitId: util.Ptr(model.LoadControlLimitIdType(0))},
+		LoadControlLimitDataElements:      &model.LoadControlLimitDataElementsType{TimePeriod: &model.TimePeriodElementsType{}},
+	}}
+	data = s.sut.PendingProductionLimits()
+	assert.True(s.T(), data[msgCounter].DeleteDuration)
 
 	s.sut.ApproveOrDenyProductionLimit(model.MsgCounterType(499), true, "")
 
