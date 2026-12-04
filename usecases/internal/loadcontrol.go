@@ -10,6 +10,18 @@ import (
 	"github.com/enbility/spine-go/util"
 )
 
+// LoadControlDurationDeleted reports whether the command deletes the time period for limitID.
+func LoadControlDurationDeleted(cmd *model.CmdType, limitID model.LoadControlLimitIdType) bool {
+	_, filter := cmd.ExtractFilter()
+	if filter == nil || filter.LoadControlLimitDataElements == nil ||
+		filter.LoadControlLimitDataElements.TimePeriod == nil {
+		return false
+	}
+
+	selector := filter.LoadControlLimitListDataSelectors
+	return selector == nil || selector.LimitId == nil || *selector.LimitId == limitID
+}
+
 // return the current loadcontrol limits for a categoriy
 //
 // possible errors:
