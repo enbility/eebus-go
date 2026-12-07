@@ -21,7 +21,8 @@ func (e *EVCEM) HandleEvent(payload spineapi.EventPayload) {
 		return
 	}
 
-	if !e.IsScenarioAvailableAtEntity(payload.Entity, 1) {
+	// The spec does not define a mandatory scenario for EVCEM, so we check for all scenarios (1, 2, 3) and only continue if at least one is available
+	if !(e.IsScenarioAvailableAtEntity(payload.Entity, 1) || e.IsScenarioAvailableAtEntity(payload.Entity, 2) || e.IsScenarioAvailableAtEntity(payload.Entity, 3)) {
 		return
 	}
 

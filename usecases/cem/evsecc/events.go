@@ -25,7 +25,8 @@ func (e *EVSECC) HandleEvent(payload spineapi.EventPayload) {
 		return
 	}
 
-	if !e.IsScenarioAvailableAtEntity(payload.Entity, 1) {
+	// In EVSECC, scenario 1 is optional so we check for scenario 2 which is mandatory
+	if !e.IsScenarioAvailableAtEntity(payload.Entity, 2) {
 		return
 	}
 
