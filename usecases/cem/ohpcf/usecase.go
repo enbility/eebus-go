@@ -51,6 +51,10 @@ func NewOHPCF(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEvent
 		UseCaseBase: usecase,
 	}
 
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, scenarios []uint) {
+		uc.connected(entity)
+	}
+
 	_ = localEntity.Device().Events().Subscribe(uc)
 
 	return uc
