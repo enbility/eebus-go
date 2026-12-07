@@ -22,6 +22,12 @@ type UseCaseBase struct {
 	EventCB            api.EntityEventCallback
 	useCaseUpdateEvent api.EventType
 
+	// Called when an entity's available scenarios change.
+	// previousScenarios contains the scenario set before the change, it is empty
+	// when the use case becomes available for the entity.
+	// Runs within the same goroutine as useCaseDataUpdate.
+	OnScenariosChanged func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint)
+
 	availableEntityScenarios []api.RemoteEntityScenarios // map of scenarios and their availability for each compatible remote entity
 
 	validActorTypes     []model.UseCaseActorType // valid remote actor types for this use case
@@ -201,6 +207,12 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 	}
 
 	i, _ := u.entitiyScenarioIndexOfEntity(entity)
+
+	previousScenarios := []uint{}
+	if i >= 0 {
+		previousScenarios = u.availableEntityScenarios[i].Scenarios
+	}
+
 	if i == -1 {
 		newItem := api.RemoteEntityScenarios{
 			Entity:    entity,
@@ -212,7 +224,7 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		u.mux.Unlock()
 
 		updateEvent = true
-	} else if i >= 0 && slices.Compare(u.availableEntityScenarios[i].Scenarios, scenarioValues) != 0 {
+	} else if i >= 0 && slices.Compare(previousScenarios, scenarioValues) != 0 {
 		u.mux.Lock()
 		u.availableEntityScenarios[i].Scenarios = scenarioValues
 		u.mux.Unlock()
@@ -220,8 +232,30 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		updateEvent = true
 	}
 
-	if updateEvent && u.EventCB != nil {
-		u.EventCB(entity.Device().Ski(), entity.Device(), entity, u.useCaseUpdateEvent)
+	if updateEvent {
+		if u.OnScenariosChanged != nil && len(scenarioValues) > 0 {
+			u.OnScenariosChanged(entity, previousScenarios, scenarioValues)
+		}
+		if u.EventCB != nil {
+			u.EventCB(entity.Device().Ski(), entity.Device(), entity, u.useCaseUpdateEvent)
+		}
+	}
+}
+
+// clear scenarios for entities of a device that were not updated during useCaseDataUpdate
+func (u *UseCaseBase) clearStaleEntityScenarios(
+	device spineapi.DeviceRemoteInterface,
+	updatedEntities map[spineapi.EntityRemoteInterface]bool,
+) {
+	indices := u.entityScenarioIndicesOfDevice(device)
+	for _, idx := range indices {
+		u.mux.Lock()
+		entity := u.availableEntityScenarios[idx].Entity
+		u.mux.Unlock()
+
+		if !updatedEntities[entity] {
+			u.updateRemoteEntityScenarios(entity, nil)
+		}
 	}
 }
 
