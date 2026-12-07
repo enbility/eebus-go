@@ -50,6 +50,10 @@ func NewMDT(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventCa
 		UseCaseBase: usecase,
 	}
 
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, scenarios []uint) {
+		uc.deviceConnected(entity)
+	}
+
 	_ = localEntity.Device().Events().Subscribe(uc)
 
 	return uc
