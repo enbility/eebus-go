@@ -23,8 +23,10 @@ type UseCaseBase struct {
 	useCaseUpdateEvent api.EventType
 
 	// Called when an entity's available scenarios change.
+	// previousScenarios contains the scenario set before the change, it is empty
+	// when the use case becomes available for the entity.
 	// Runs within the same goroutine as useCaseDataUpdate.
-	OnScenariosChanged func(entity spineapi.EntityRemoteInterface, scenarios []uint)
+	OnScenariosChanged func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint)
 
 	availableEntityScenarios []api.RemoteEntityScenarios // map of scenarios and their availability for each compatible remote entity
 
@@ -205,6 +207,12 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 	}
 
 	i, _ := u.entitiyScenarioIndexOfEntity(entity)
+
+	previousScenarios := []uint{}
+	if i >= 0 {
+		previousScenarios = u.availableEntityScenarios[i].Scenarios
+	}
+
 	if i == -1 {
 		newItem := api.RemoteEntityScenarios{
 			Entity:    entity,
@@ -216,7 +224,7 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		u.mux.Unlock()
 
 		updateEvent = true
-	} else if i >= 0 && slices.Compare(u.availableEntityScenarios[i].Scenarios, scenarioValues) != 0 {
+	} else if i >= 0 && slices.Compare(previousScenarios, scenarioValues) != 0 {
 		u.mux.Lock()
 		u.availableEntityScenarios[i].Scenarios = scenarioValues
 		u.mux.Unlock()
@@ -226,7 +234,7 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 
 	if updateEvent {
 		if u.OnScenariosChanged != nil && len(scenarioValues) > 0 {
-			u.OnScenariosChanged(entity, scenarioValues)
+			u.OnScenariosChanged(entity, previousScenarios, scenarioValues)
 		}
 		if u.EventCB != nil {
 			u.EventCB(entity.Device().Ski(), entity.Device(), entity, u.useCaseUpdateEvent)

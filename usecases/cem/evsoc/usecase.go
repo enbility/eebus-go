@@ -55,7 +55,12 @@ func NewEVSOC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEvent
 		UseCaseBase: usecase,
 	}
 
-	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, scenarios []uint) {
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
+		// only connect when the use case becomes available for the entity
+		if len(previousScenarios) != 0 {
+			return
+		}
+
 		uc.evConnected(entity)
 	}
 

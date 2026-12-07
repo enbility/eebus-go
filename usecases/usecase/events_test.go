@@ -154,11 +154,13 @@ func (s *UseCaseSuite) Test_useCaseDataUpdate() {
 func (s *UseCaseSuite) Test_OnScenariosChanged() {
 	// Track callback invocations
 	var callbackEntity spineapi.EntityRemoteInterface
+	var callbackPreviousScenarios []uint
 	var callbackScenarios []uint
 	callbackCount := 0
 
-	s.uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, scenarios []uint) {
+	s.uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
 		callbackEntity = entity
+		callbackPreviousScenarios = previousScenarios
 		callbackScenarios = scenarios
 		callbackCount++
 	}
@@ -192,9 +194,10 @@ func (s *UseCaseSuite) Test_OnScenariosChanged() {
 
 	s.uc.useCaseDataUpdate(payload)
 
-	// Callback should have been called with non-empty scenarios
+	// Callback should have been called with non-empty scenarios and empty previous scenarios
 	assert.Equal(s.T(), 1, callbackCount)
 	assert.NotNil(s.T(), callbackEntity)
+	assert.Empty(s.T(), callbackPreviousScenarios)
 	assert.NotEmpty(s.T(), callbackScenarios)
 
 	// Update with same scenarios should not trigger callback again
@@ -215,11 +218,13 @@ func (s *UseCaseSuite) Test_OnScenariosChanged() {
 
 	s.uc.useCaseDataUpdate(payload)
 	assert.Equal(s.T(), 2, callbackCount)
+	assert.Equal(s.T(), []uint{1, 2, 3}, callbackPreviousScenarios)
+	assert.Equal(s.T(), []uint{2, 3}, callbackScenarios)
 }
 
 func (s *UseCaseSuite) Test_OnScenariosChanged_EmptyScenarios() {
 	callbackCount := 0
-	s.uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, scenarios []uint) {
+	s.uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
 		callbackCount++
 	}
 
