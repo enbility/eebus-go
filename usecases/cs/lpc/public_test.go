@@ -4,11 +4,14 @@ import (
 	"time"
 
 	"github.com/enbility/eebus-go/features/client"
+	"github.com/enbility/eebus-go/features/server"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
+	"github.com/enbility/spine-go/spine"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func (s *CsLPCSuite) Test_ConsumptionLimit() {
@@ -169,6 +172,49 @@ func (s *CsLPCSuite) Test_ConsumptionNominalMax() {
 	value, err = s.sut.ConsumptionNominalMax()
 	assert.Equal(s.T(), 10.0, value)
 	assert.Nil(s.T(), err)
+}
+
+// the nominal max characteristic does not have to be on electrical connection 0,
+// e.g. a CS adding MPC before LPC puts it on electrical connection 1
+func (s *CsLPCSuite) Test_ConsumptionNominalMax_ExistingElectricalConnection() {
+	// BeforeTest already called AddFeatures on the CEM entity, which put the
+	// characteristic on electrical connection 0 as none existed yet. Use a new
+	// entity so the electrical connection exists before AddFeatures is called.
+	localDevice := s.service.LocalDevice()
+	localEntity := spine.NewEntityLocal(localDevice, model.EntityTypeTypeHeatPumpAppliance, spine.NewAddressEntityType([]uint{2}), time.Second*4)
+	localDevice.AddEntity(localEntity)
+
+	// add an AC consume electrical connection, like MPC does
+	f := localEntity.GetOrAddFeature(model.FeatureTypeTypeElectricalConnection, model.RoleTypeServer)
+	f.AddFunctionType(model.FunctionTypeElectricalConnectionDescriptionListData, true, false)
+
+	ec, err := server.NewElectricalConnection(localEntity)
+	require.NoError(s.T(), err)
+
+	_, err = ec.GetOrAddIdForDescription(model.ElectricalConnectionDescriptionDataType{
+		PowerSupplyType:         util.Ptr(model.ElectricalConnectionVoltageTypeTypeAc),
+		PositiveEnergyDirection: util.Ptr(model.EnergyDirectionTypeConsume),
+	})
+	require.NoError(s.T(), err)
+
+	sut := NewLPC(localEntity, nil)
+
+	err = sut.AddFeatures()
+	require.NoError(s.T(), err)
+
+	chars, err := ec.GetCharacteristicsForFilter(model.ElectricalConnectionCharacteristicDataType{
+		CharacteristicType: util.Ptr(sut.characteristicType()),
+	})
+	require.NoError(s.T(), err)
+	require.Equal(s.T(), 1, len(chars))
+	require.Equal(s.T(), util.Ptr(model.ElectricalConnectionIdType(1)), chars[0].ElectricalConnectionId)
+
+	err = sut.SetConsumptionNominalMax(10)
+	assert.NoError(s.T(), err)
+
+	value, err := sut.ConsumptionNominalMax()
+	assert.Equal(s.T(), 10.0, value)
+	assert.NoError(s.T(), err)
 }
 
 func (s *CsLPCSuite) Test_PendingDeviceConfigurations() {
