@@ -171,7 +171,7 @@ func (s *CaCDSFSuite) Test_WriteOperationMode_WriteNotAdvertised() {
 
 	// the write must be rejected when the remote does not advertise Write()
 	_, err := s.sut.WriteOperationMode(s.dhwCircuitEntity, ucapi.HvacOperationModeTypeOn, nil)
-	assert.ErrorIs(s.T(), err, api.ErrNotSupported)
+	assert.ErrorIs(s.T(), err, api.ErrOperationOnFunctionNotSupported)
 }
 
 // helpers
