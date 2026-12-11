@@ -226,3 +226,47 @@ func (s *CsLPCSuite) Test_deviceConfigurationWriteCB() {
 func (s *CsLPCSuite) Test_UpdateUseCaseAvailability() {
 	s.sut.UpdateUseCaseAvailability(true)
 }
+
+func (s *CsLPCSuite) Test_writeCB_NilEventCB() {
+	s.sut.EventCB = nil
+
+	limitMsg := &spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(model.MsgCounterType(700)),
+		},
+		Cmd: model.CmdType{
+			LoadControlLimitListData: &model.LoadControlLimitListDataType{
+				LoadControlLimitData: []model.LoadControlLimitDataType{
+					{
+						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
+						IsLimitActive: util.Ptr(true),
+						Value:         model.NewScaledNumberType(1000),
+					},
+				},
+			},
+		},
+		DeviceRemote: s.remoteDevice,
+		EntityRemote: s.monitoredEntity,
+	}
+	assert.NotPanics(s.T(), func() { s.sut.loadControlWriteCB(limitMsg) })
+	assert.Len(s.T(), s.sut.PendingConsumptionLimits(), 1)
+
+	configMsg := &spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(model.MsgCounterType(701)),
+		},
+		Cmd: model.CmdType{
+			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
+				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
+					{
+						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(0)),
+					},
+				},
+			},
+		},
+		DeviceRemote: s.remoteDevice,
+		EntityRemote: s.monitoredEntity,
+	}
+	assert.NotPanics(s.T(), func() { s.sut.deviceConfigurationWriteCB(configMsg) })
+	assert.Len(s.T(), s.sut.PendingDeviceConfigurations(), 1)
+}
