@@ -69,6 +69,10 @@ func (t *TimeSeriesCommon) GetDataForFilter(filter model.TimeSeriesDescriptionDa
 	var result []model.TimeSeriesDataType
 
 	for _, desc := range descriptions {
+		if desc.TimeSeriesId == nil {
+			continue
+		}
+
 		filter2 := model.TimeSeriesDataType{
 			TimeSeriesId: desc.TimeSeriesId,
 		}
