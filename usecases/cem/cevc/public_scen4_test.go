@@ -1,6 +1,8 @@
 package cevc
 
 import (
+	"time"
+
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -161,6 +163,13 @@ func (s *CemCEVCSuite) Test_ChargePlan() {
 						MinValue: model.NewScaledNumberType(0),
 						MaxValue: model.NewScaledNumberType(10),
 					},
+					{
+						TimeSeriesSlotId: util.Ptr(model.TimeSeriesSlotIdType(2)),
+						TimePeriod: &model.TimePeriodType{
+							EndTime: model.NewAbsoluteOrRelativeTimeType("PT2M"),
+						},
+						Value: model.NewScaledNumberType(5),
+					},
 				},
 			},
 		},
@@ -169,6 +178,10 @@ func (s *CemCEVCSuite) Test_ChargePlan() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeTimeSeriesListData, timeData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.ChargePlan(s.evEntity)
+	plan, err := s.sut.ChargePlan(s.evEntity)
 	assert.Nil(s.T(), err)
+	assert.Len(s.T(), plan.Slots, 3)
+	assert.InDelta(s.T(), 30*time.Second, plan.Slots[1].End.Sub(plan.Slots[1].Start), float64(time.Second))
+	assert.Equal(s.T(), plan.Slots[1].End, plan.Slots[2].Start)
+	assert.InDelta(s.T(), time.Minute, plan.Slots[2].End.Sub(plan.Slots[2].Start), float64(time.Second))
 }
