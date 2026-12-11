@@ -8,7 +8,7 @@ const (
 	// Use `RemoteEntities` to get the current data
 	UseCaseSupportUpdate api.EventType = "ca-cdsf-UseCaseSupportUpdate"
 
-	// Room DHW operation mode data updated
+	// DHW operation mode data updated
 	//
 	// Use `CurrentOperationMode` to get the current data
 	//

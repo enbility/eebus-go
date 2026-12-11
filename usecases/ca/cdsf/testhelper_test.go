@@ -33,7 +33,7 @@ type CaCDSFSuite struct {
 
 	remoteDevice     spineapi.DeviceRemoteInterface
 	mockRemoteEntity *spinemocks.EntityRemoteInterface
-	dhwCircuitEntity   spineapi.EntityRemoteInterface
+	dhwCircuitEntity spineapi.EntityRemoteInterface
 
 	eventCalled bool
 }

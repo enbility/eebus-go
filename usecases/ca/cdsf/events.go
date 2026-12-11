@@ -36,7 +36,7 @@ func (e *CDSF) HandleEvent(payload spineapi.EventPayload) {
 	}
 }
 
-// process required steps when an DHW circuit device entity is connected
+// process required steps when a DHW circuit device entity is connected
 func (e *CDSF) dhwCircuitConnected(entity spineapi.EntityRemoteInterface) {
 	if hvac, err := client.NewHvac(e.LocalEntity, entity); err == nil {
 		if !hvac.HasSubscription() {
