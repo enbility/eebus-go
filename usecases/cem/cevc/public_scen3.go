@@ -223,6 +223,33 @@ func (e *CEVC) WriteIncentives(entity spineapi.EntityRemoteInterface, data []uca
 		return errors.New("too many charge slots provided")
 	}
 
+	// refer to the ids of the tariff description, the first tier, boundary and incentive are used
+	var tariffId model.TariffIdType
+	var tierId model.TierIdType
+	var boundaryId model.TierBoundaryIdType
+	var incentiveId model.IncentiveIdType
+	filter := model.TariffDescriptionDataType{
+		ScopeType: util.Ptr(model.ScopeTypeTypeSimpleIncentiveTable),
+	}
+	if descriptions, err := evIncentiveTable.GetDescriptionsForFilter(filter); err == nil && len(descriptions) > 0 {
+		desc := descriptions[0]
+		if desc.TariffDescription != nil && desc.TariffDescription.TariffId != nil {
+			tariffId = *desc.TariffDescription.TariffId
+		}
+		if len(desc.Tier) > 0 {
+			tier := desc.Tier[0]
+			if tier.TierDescription != nil && tier.TierDescription.TierId != nil {
+				tierId = *tier.TierDescription.TierId
+			}
+			if len(tier.BoundaryDescription) > 0 && tier.BoundaryDescription[0].BoundaryId != nil {
+				boundaryId = *tier.BoundaryDescription[0].BoundaryId
+			}
+			if len(tier.IncentiveDescription) > 0 && tier.IncentiveDescription[0].IncentiveId != nil {
+				incentiveId = *tier.IncentiveDescription[0].IncentiveId
+			}
+		}
+	}
+
 	incentiveSlots := []model.IncentiveTableIncentiveSlotType{}
 	var totalDuration time.Duration
 	for index, slot := range data {
@@ -247,17 +274,17 @@ func (e *CEVC) WriteIncentives(entity spineapi.EntityRemoteInterface, data []uca
 			Tier: []model.IncentiveTableTierType{
 				{
 					Tier: &model.TierDataType{
-						TierId: util.Ptr(model.TierIdType(0)),
+						TierId: util.Ptr(tierId),
 					},
 					Boundary: []model.TierBoundaryDataType{
 						{
-							BoundaryId:         util.Ptr(model.TierBoundaryIdType(0)), // only 1 boundary exists
+							BoundaryId:         util.Ptr(boundaryId), // only 1 boundary exists
 							LowerBoundaryValue: model.NewScaledNumberType(0),
 						},
 					},
 					Incentive: []model.IncentiveDataType{
 						{
-							IncentiveId: util.Ptr(model.IncentiveIdType(0)), // always use price
+							IncentiveId: util.Ptr(incentiveId), // always use price
 							Value:       model.NewScaledNumberType(slot.Value),
 						},
 					},
@@ -271,7 +298,7 @@ func (e *CEVC) WriteIncentives(entity spineapi.EntityRemoteInterface, data []uca
 
 	incentiveData := model.IncentiveTableType{
 		Tariff: &model.TariffDataType{
-			TariffId: util.Ptr(model.TariffIdType(0)),
+			TariffId: util.Ptr(tariffId),
 		},
 		IncentiveSlot: incentiveSlots,
 	}
