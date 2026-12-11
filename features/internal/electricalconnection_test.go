@@ -622,6 +622,30 @@ func (s *ElectricalConnectionSuite) Test_AdjustValueToBeWithinPermittedValuesFor
 	assert.Equal(s.T(), value, 1.0)
 }
 
+func (s *ElectricalConnectionSuite) Test_AdjustValueToBeWithinPermittedValuesForParameter_NoMax() {
+	parameterId := model.ElectricalConnectionParameterIdType(1)
+	fData := &model.ElectricalConnectionPermittedValueSetListDataType{
+		ElectricalConnectionPermittedValueSetData: []model.ElectricalConnectionPermittedValueSetDataType{
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(parameterId),
+				PermittedValueSet: []model.ScaledNumberSetType{
+					{
+						Range: []model.ScaledNumberRangeType{
+							{Min: model.NewScaledNumberType(6)},
+						},
+					},
+				},
+			},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeElectricalConnectionPermittedValueSetListData, fData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	value := s.remoteSut.AdjustValueToBeWithinPermittedValuesForParameterId(16, parameterId)
+	assert.Equal(s.T(), 16.0, value)
+}
+
 func (s *ElectricalConnectionSuite) Test_GetCharacteristics() {
 	filter := model.ElectricalConnectionCharacteristicDataType{}
 	data, err := s.localSut.GetCharacteristicsForFilter(filter)
