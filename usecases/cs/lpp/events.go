@@ -1,6 +1,8 @@
 package lpp
 
 import (
+	"time"
+
 	"github.com/enbility/eebus-go/features/client"
 	"github.com/enbility/eebus-go/features/server"
 	internal "github.com/enbility/eebus-go/usecases/internal"
@@ -30,6 +32,15 @@ func (e *LPP) HandleEvent(payload spineapi.EventPayload) {
 		payload.LocalFeature.Role() == model.RoleTypeServer {
 		e.subscribeHeartbeatWorkaround(payload)
 		return
+	}
+
+	if payload.EventType == spineapi.EventTypeDataChange &&
+		payload.Function == model.FunctionTypeDeviceDiagnosisHeartbeatData {
+		e.heartbeatMux.Lock()
+		if payload.Entity == e.heartbeatEntity {
+			e.heartbeatReceived = time.Now()
+		}
+		e.heartbeatMux.Unlock()
 	}
 
 	if internal.IsHeartbeat(payload) && e.EventCB != nil {
@@ -101,7 +112,10 @@ func (e *LPP) deviceConnected(payload spineapi.EventPayload) {
 	// we only found one matching entity, as it should be, subscribe
 	if len(deviceDiagEntities) == 1 {
 		if localDeviceDiag, err := client.NewDeviceDiagnosis(e.LocalEntity, deviceDiagEntities[0]); err == nil {
-			e.heartbeatDiag = localDeviceDiag
+			e.heartbeatMux.Lock()
+			e.heartbeatEntity = deviceDiagEntities[0]
+			e.heartbeatReceived = time.Time{}
+			e.heartbeatMux.Unlock()
 			if !localDeviceDiag.HasSubscription() {
 				if _, err := localDeviceDiag.Subscribe(); err != nil {
 					logging.Log().Debug(err)
@@ -127,7 +141,10 @@ func (e *LPP) subscribeHeartbeatWorkaround(payload spineapi.EventPayload) {
 	// is the workaround is needed?
 	if e.heartbeatKeoWorkaround {
 		if localDeviceDiag, err := client.NewDeviceDiagnosis(e.LocalEntity, payload.Entity); err == nil {
-			e.heartbeatDiag = localDeviceDiag
+			e.heartbeatMux.Lock()
+			e.heartbeatEntity = payload.Entity
+			e.heartbeatReceived = time.Time{}
+			e.heartbeatMux.Unlock()
 			if !localDeviceDiag.HasSubscription() {
 				if _, err := localDeviceDiag.Subscribe(); err != nil {
 					logging.Log().Debug(err)
