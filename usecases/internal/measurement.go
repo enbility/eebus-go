@@ -72,7 +72,7 @@ func MeasurementPhaseSpecificDataForFilter(
 
 			// if energy direction is not consume
 			if desc.PositiveEnergyDirection == nil || *desc.PositiveEnergyDirection != energyDirection {
-				return nil, err
+				return nil, api.ErrDataNotAvailable
 			}
 		}
 
