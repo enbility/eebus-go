@@ -3,6 +3,7 @@ package lpp
 import (
 	"time"
 
+	"github.com/enbility/eebus-go/usecases/internal"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -168,4 +169,59 @@ func (s *CsLPPSuite) Test_deviceConfigurationWriteCB() {
 
 func (s *CsLPPSuite) Test_UpdateUseCaseAvailability() {
 	s.sut.UpdateUseCaseAvailability(true)
+}
+
+func (s *CsLPPSuite) Test_PendingWritesExpire() {
+	timeout := internal.WriteApprovalTimeout
+	internal.WriteApprovalTimeout = 10 * time.Millisecond
+	defer func() { internal.WriteApprovalTimeout = timeout }()
+
+	limitMsg := &spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(model.MsgCounterType(900)),
+		},
+		Cmd: model.CmdType{
+			LoadControlLimitListData: &model.LoadControlLimitListDataType{
+				LoadControlLimitData: []model.LoadControlLimitDataType{
+					{
+						LimitId:       util.Ptr(model.LoadControlLimitIdType(0)),
+						IsLimitActive: util.Ptr(true),
+						Value:         model.NewScaledNumberType(1000),
+					},
+				},
+			},
+		},
+		DeviceRemote: s.remoteDevice,
+		EntityRemote: s.monitoredEntity,
+	}
+	configMsg := &spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter: util.Ptr(model.MsgCounterType(901)),
+		},
+		Cmd: model.CmdType{
+			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
+				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
+					{
+						KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(0)),
+						Value: &model.DeviceConfigurationKeyValueValueType{
+							ScaledNumber: model.NewScaledNumberType(1000),
+						},
+					},
+				},
+			},
+		},
+		DeviceRemote: s.remoteDevice,
+		EntityRemote: s.monitoredEntity,
+	}
+
+	s.sut.loadControlWriteCB(limitMsg)
+	s.sut.deviceConfigurationWriteCB(configMsg)
+	assert.Equal(s.T(), 1, len(s.sut.PendingProductionLimits()))
+	assert.Equal(s.T(), 1, len(s.sut.PendingDeviceConfigurations()))
+
+	// spine has rejected both writes after the timeout, so they are no longer pending
+	sut := s.sut // the condition goroutine may outlive the assertion
+	assert.Eventually(s.T(), func() bool {
+		return len(sut.PendingProductionLimits()) == 0 && len(sut.PendingDeviceConfigurations()) == 0
+	}, time.Second, 10*time.Millisecond)
 }
