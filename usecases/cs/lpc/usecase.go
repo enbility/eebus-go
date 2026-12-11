@@ -28,8 +28,6 @@ type LPC struct {
 	heartbeatMux      sync.Mutex
 	heartbeatEntity   spineapi.EntityRemoteInterface
 	heartbeatReceived time.Time // local receipt time, the heartbeat timestamp is set by the remote clock
-
-	heartbeatKeoWorkaround bool // required because KEO Stack uses multiple identical entities for the same functionality, and it is not clear which to use
 }
 
 var _ ucapi.CsLPCInterface = (*LPC)(nil)
