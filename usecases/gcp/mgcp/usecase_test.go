@@ -252,10 +252,10 @@ func (s *MgcpUsecaseSuite) Test_getMeasurementForId() {
 	assert.Nil(s.T(), err)
 	assert.NotNil(s.T(), mgcp)
 
-	err = mgcp.AddFeatures()
+	assert.Nil(s.T(), mgcp.AddFeatures())
 
 	// test with invalid id
-	m, err := mgcp.getMeasurementDataForId(nil)
+	_, err = mgcp.getMeasurementDataForId(nil)
 	assert.NotNil(s.T(), err)
 
 	id := mgcp.acPowerTotal
@@ -264,7 +264,7 @@ func (s *MgcpUsecaseSuite) Test_getMeasurementForId() {
 	err = mgcp.Update(mgcp.UpdateDataPowerTotal(value, nil, nil))
 	assert.Nil(s.T(), err)
 
-	m, err = mgcp.getMeasurementDataForId(id)
+	m, err := mgcp.getMeasurementDataForId(id)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), value, m)
 }
