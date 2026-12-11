@@ -152,7 +152,7 @@ func (e *CEVC) evTimeSeriesDataUpdate(payload spineapi.EventPayload) {
 	}
 
 	if _, err := e.ChargePlanConstraints(payload.Entity); err == nil && e.EventCB != nil {
-		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateTimeSlotConstraints)
+		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargePlanConstraints)
 	}
 }
 
