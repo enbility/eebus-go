@@ -62,15 +62,15 @@ func (s *CaCDSFSuite) Test_WriteOperationMode_NotChangeable() {
 	s.addHvacData(util.Ptr(false))
 
 	_, err := s.sut.WriteOperationMode(s.dhwCircuitEntity, ucapi.HvacOperationModeTypeOn, nil)
-	assert.NotNil(s.T(), err)
+	assert.ErrorIs(s.T(), err, api.ErrNotSupported)
 }
 
 func (s *CaCDSFSuite) Test_WriteOperationMode_ChangeabilityOmitted() {
-	// a device may omit the changeability flag but still accept the write
+	// an absent changeability flag forbids the write
 	s.addHvacData(nil)
 
 	_, err := s.sut.WriteOperationMode(s.dhwCircuitEntity, ucapi.HvacOperationModeTypeOn, nil)
-	assert.Nil(s.T(), err)
+	assert.ErrorIs(s.T(), err, api.ErrNotSupported)
 }
 
 func (s *CaCDSFSuite) Test_WriteOperationMode_UnrelatedMode() {

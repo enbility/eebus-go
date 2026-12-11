@@ -115,9 +115,8 @@ func (e *CDSF) WriteOperationMode(
 		return nil, api.ErrDataNotAvailable
 	}
 
-	// only an explicit false blocks the write; an omitted flag is tolerated, as
-	// some devices accept the write without advertising the changeability flag
-	if data.IsOperationModeIdChangeable != nil && !*data.IsOperationModeIdChangeable {
+	// an absent or false changeability flag forbids the write
+	if data.IsOperationModeIdChangeable == nil || !*data.IsOperationModeIdChangeable {
 		return nil, api.ErrNotSupported
 	}
 
