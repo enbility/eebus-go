@@ -102,6 +102,11 @@ func (e *CEVC) evConnected(entity spineapi.EntityRemoteInterface) {
 		if _, err := evIncentiveTable.RequestDescriptions(); err != nil {
 			logging.Log().Debug(err)
 		}
+
+		// get incentivetable constraints
+		if _, err := evIncentiveTable.RequestConstraints(); err != nil {
+			logging.Log().Debug(err)
+		}
 	}
 }
 

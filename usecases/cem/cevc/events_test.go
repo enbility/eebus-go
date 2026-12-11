@@ -3,6 +3,7 @@ package cevc
 import (
 	"time"
 
+	"github.com/enbility/eebus-go/features/client"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -65,6 +66,21 @@ func (s *CemCEVCSuite) Test_Failures() {
 	s.sut.evCheckTimeSeriesDescriptionConstraintsUpdateRequired(s.mockRemoteEntity)
 
 	s.sut.evCheckIncentiveTableDescriptionUpdateRequired(s.mockRemoteEntity)
+}
+
+func (s *CemCEVCSuite) Test_evConnected_RequestsIncentiveConstraints() {
+	s.sut.evConnected(s.evEntity)
+
+	evIncentiveTable, err := client.NewIncentiveTable(s.sut.LocalEntity, s.evEntity)
+	assert.Nil(s.T(), err)
+
+	values, err := evIncentiveTable.RequestValues()
+	assert.Nil(s.T(), err)
+
+	// an identical unanswered read is not sent again and returns its earlier message counter
+	constraints, err := evIncentiveTable.RequestConstraints()
+	assert.Nil(s.T(), err)
+	assert.Less(s.T(), uint64(*constraints), uint64(*values))
 }
 
 func (s *CemCEVCSuite) Test_evTimeSeriesDescriptionDataUpdate() {
