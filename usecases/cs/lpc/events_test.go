@@ -87,8 +87,29 @@ func (s *CsLPCSuite) Test_deviceConnected() {
 	// one entity with one DeviceDiagnosis server
 	payload.Device = s.remoteDevice
 	s.sut.deviceConnected(payload)
+}
 
-	s.sut.subscribeHeartbeatWorkaround(payload)
+// the heartbeat source is kept until its device disconnects
+func (s *CsLPCSuite) Test_heartbeatSource() {
+	payload := spineapi.EventPayload{
+		Ski:    remoteSki,
+		Device: s.remoteDevice,
+	}
+
+	// another device already provides the heartbeat
+	s.sut.heartbeatEntity = s.mockRemoteEntity
+	s.sut.deviceConnected(payload)
+	assert.Same(s.T(), s.mockRemoteEntity, s.sut.heartbeatEntity)
+
+	s.sut.heartbeatEntity = nil
+	s.sut.deviceConnected(payload)
+	assert.Equal(s.T(), s.monitoredEntity, s.sut.heartbeatEntity)
+
+	s.sut.deviceDisconnected(spineapi.EventPayload{Ski: "otherski"})
+	assert.Equal(s.T(), s.monitoredEntity, s.sut.heartbeatEntity)
+
+	s.sut.deviceDisconnected(payload)
+	assert.Nil(s.T(), s.sut.heartbeatEntity)
 }
 
 func (s *CsLPCSuite) Test_multipleDeviceDiagServer() {
@@ -215,9 +236,15 @@ func (s *CsLPCSuite) Test_multipleDeviceDiagServer() {
 	}
 	s.remoteDevice.UpdateDevice(detailedData.DeviceInformation.Description)
 
+	// several DeviceDiagnosis servers, none must be picked before a binding arrives
 	s.sut.deviceConnected(payload)
+	assert.Nil(s.T(), s.sut.heartbeatEntity)
 
-	s.sut.subscribeHeartbeatWorkaround(payload)
+	// the entity creating the binding is the one to use
+	payload.Entity = s.remoteDevice.Entity([]model.AddressEntityType{2})
+	s.sut.subscribeHeartbeat(payload.Entity)
+
+	assert.Equal(s.T(), payload.Entity, s.sut.heartbeatEntity)
 }
 
 func (s *CsLPCSuite) Test_loadControlLimitDataUpdate() {
