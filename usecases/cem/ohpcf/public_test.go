@@ -321,6 +321,36 @@ func (s *CemOhPCFSuite) Test_SchedulePowerConsumptionProcess() {
 	assert.Nil(s.T(), err)
 }
 
+func (s *CemOhPCFSuite) Test_SchedulePowerConsumptionProcess_MissingValue() {
+	data := &model.SmartEnergyManagementPsDataType{
+		Alternatives: []model.SmartEnergyManagementPsAlternativesType{{
+			PowerSequence: []model.SmartEnergyManagementPsPowerSequenceType{{
+				Description: &model.PowerSequenceDescriptionDataType{
+					SequenceId: util.Ptr(model.PowerSequenceIdType(1)),
+				},
+				State: &model.PowerSequenceStateDataType{
+					State: util.Ptr(model.PowerSequenceStateTypeInactive),
+				},
+				OperatingConstraintsInterrupt: &model.OperatingConstraintsInterruptDataType{},
+				PowerTimeSlot: []model.SmartEnergyManagementPsPowerTimeSlotType{{
+					ValueList: &model.SmartEnergyManagementPsPowerTimeSlotValueListType{
+						Value: []model.PowerTimeSlotValueDataType{{
+							ValueType: util.Ptr(model.PowerTimeSlotValueTypeTypePower),
+						}},
+					},
+				}},
+			}},
+		}},
+	}
+
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.monitoredEntity, model.FeatureTypeTypeSmartEnergyManagementPs, model.RoleTypeServer)
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeSmartEnergyManagementPsData, data, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err := s.sut.SchedulePowerConsumptionProcess(s.monitoredEntity, time.Hour, nil)
+	assert.NotNil(s.T(), err)
+}
+
 func (s *CemOhPCFSuite) Test_StopAbortPowerConsumptionProcess() {
 	_, err := s.sut.AbortPowerConsumptionProcess(s.mockRemoteEntity, nil)
 	assert.NotNil(s.T(), err)
