@@ -219,6 +219,17 @@ func (h *evse) OnLPCEvent(ski string, device spineapi.DeviceRemoteInterface, ent
 			fmt.Println("Approving write with msgCounter", msgCounter, "and limit", write.Value, "W")
 			h.uclpc.ApproveOrDenyConsumptionLimit(msgCounter, true, "")
 		}
+	case lpc.ConfigurationWriteApprovalRequired:
+		pendingDeviceConfigWrites := h.uclpc.PendingDeviceConfigurations()
+
+		for msgCounter, configs := range pendingDeviceConfigWrites {
+			fmt.Printf("Approving LPC device config write with msgCounter %d for features: ", msgCounter)
+			for _, config := range configs {
+				fmt.Printf("%s ", string(config.KeyName))
+			}
+			fmt.Print("\n")
+			h.uclpc.ApproveOrDenyDeviceConfiguration(msgCounter, true, "")
+		}
 	case lpc.DataUpdateLimit:
 		if currentLimit, err := h.uclpc.ConsumptionLimit(); err == nil {
 			fmt.Println("New Limit set to", currentLimit.Value, "W")
