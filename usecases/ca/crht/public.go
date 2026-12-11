@@ -166,6 +166,12 @@ func (e *CRHT) WriteSetpoint(
 		return nil, err
 	}
 
+	if c, err := sp.GetSetpointConstraintsForId(setpointId); err == nil &&
+		(c.SetpointRangeMin != nil && value < c.SetpointRangeMin.GetValue() ||
+			c.SetpointRangeMax != nil && value > c.SetpointRangeMax.GetValue()) {
+		return nil, api.ErrDataInvalid
+	}
+
 	data := []model.SetpointDataType{
 		{
 			SetpointId: util.Ptr(setpointId),
