@@ -65,6 +65,17 @@ func (s *CaCRHTSuite) Test_setpointDataUpdate() {
 	s.sut.setpointDataUpdate(payload)
 	assert.False(s.T(), s.eventCalled)
 
+	s.addHvacData()
+
+	// a setpoint not related to this system function is ignored
+	payload.Data = util.Ptr(model.SetpointListDataType{
+		SetpointData: []model.SetpointDataType{
+			{SetpointId: util.Ptr(model.SetpointIdType(3))},
+		},
+	})
+	s.sut.setpointDataUpdate(payload)
+	assert.False(s.T(), s.eventCalled)
+
 	payload.Data = util.Ptr(model.SetpointListDataType{
 		SetpointData: []model.SetpointDataType{
 			{
@@ -86,6 +97,16 @@ func (s *CaCRHTSuite) Test_setpointConstraintsDataUpdate() {
 	assert.False(s.T(), s.eventCalled)
 
 	payload.Data = util.Ptr(model.SetpointConstraintsListDataType{})
+	s.sut.setpointConstraintsDataUpdate(payload)
+	assert.False(s.T(), s.eventCalled)
+
+	s.addHvacData()
+
+	payload.Data = util.Ptr(model.SetpointConstraintsListDataType{
+		SetpointConstraintsData: []model.SetpointConstraintsDataType{
+			{SetpointId: util.Ptr(model.SetpointIdType(3))},
+		},
+	})
 	s.sut.setpointConstraintsDataUpdate(payload)
 	assert.False(s.T(), s.eventCalled)
 

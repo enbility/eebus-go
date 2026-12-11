@@ -1,6 +1,8 @@
 package crht
 
 import (
+	"slices"
+
 	"github.com/enbility/eebus-go/features/client"
 	internal "github.com/enbility/eebus-go/usecases/internal"
 	"github.com/enbility/ship-go/logging"
@@ -107,17 +109,36 @@ func (e *CRHT) setpointDescriptionDataUpdate(entity spineapi.EntityRemoteInterfa
 // the setpoint data of a device was updated
 func (e *CRHT) setpointDataUpdate(payload spineapi.EventPayload) {
 	if setpoint, err := client.NewSetpoint(e.LocalEntity, payload.Entity); err == nil {
-		filter := model.SetpointDataType{}
-		if setpoint.CheckEventPayloadDataForFilter(payload.Data, filter) && e.EventCB != nil {
-			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateSetpoints)
+		ids, err := e.setpointIds(payload.Entity)
+		if err != nil {
+			return
+		}
+
+		for _, id := range ids {
+			filter := model.SetpointDataType{SetpointId: &id}
+			if setpoint.CheckEventPayloadDataForFilter(payload.Data, filter) && e.EventCB != nil {
+				e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateSetpoints)
+				return
+			}
 		}
 	}
 }
 
 // the setpoint constraints data of a device was updated
 func (e *CRHT) setpointConstraintsDataUpdate(payload spineapi.EventPayload) {
-	if data, ok := payload.Data.(*model.SetpointConstraintsListDataType); ok &&
-		len(data.SetpointConstraintsData) > 0 && e.EventCB != nil {
+	data, ok := payload.Data.(*model.SetpointConstraintsListDataType)
+	if !ok || e.EventCB == nil {
+		return
+	}
+
+	ids, err := e.setpointIds(payload.Entity)
+	if err != nil {
+		return
+	}
+
+	if slices.ContainsFunc(data.SetpointConstraintsData, func(c model.SetpointConstraintsDataType) bool {
+		return c.SetpointId != nil && slices.Contains(ids, *c.SetpointId)
+	}) {
 		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateSetpointConstraints)
 	}
 }
