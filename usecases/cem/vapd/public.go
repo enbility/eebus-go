@@ -9,6 +9,7 @@ import (
 )
 
 // return the current photovoltaic production power (W)
+// as reported: negative if the PV system uses the load convention
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
@@ -62,6 +63,7 @@ func (e *VAPD) PowerNominalPeak(entity spineapi.EntityRemoteInterface) (float64,
 }
 
 // return the total photovoltaic yield (Wh)
+// as reported: negative if the PV system uses the load convention
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such measurement is (yet) available
