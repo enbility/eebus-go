@@ -37,7 +37,7 @@ func (e *EVCC) HandleEvent(payload spineapi.EventPayload) {
 	case *model.DeviceConfigurationKeyValueListDataType:
 		e.evConfigurationDataUpdate(payload)
 
-	case *model.DeviceDiagnosisOperatingStateType:
+	case *model.DeviceDiagnosisStateDataType:
 		e.evOperatingStateDataUpdate(payload)
 
 	case *model.DeviceClassificationManufacturerDataType:
@@ -172,7 +172,9 @@ func (e *EVCC) evConfigurationDataUpdate(payload spineapi.EventPayload) {
 func (e *EVCC) evOperatingStateDataUpdate(payload spineapi.EventPayload) {
 	if deviceDiagnosis, err := client.NewDeviceDiagnosis(e.LocalEntity, payload.Entity); err == nil {
 		if _, err := deviceDiagnosis.GetState(); err == nil && e.EventCB != nil {
-			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateIdentifications)
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargeState)
+			// Scenario 7
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateIsInSleepMode)
 		}
 	}
 }
