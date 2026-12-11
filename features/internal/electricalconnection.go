@@ -281,7 +281,7 @@ func (e *ElectricalConnectionCommon) AdjustValueToBeWithinPermittedValuesForPara
 	}
 
 	var defaultValue, minValue, maxValue float64
-	var hasDefaultValue, hasRange bool
+	var hasDefaultValue, hasMin, hasMax bool
 
 	for _, element := range data[0].PermittedValueSet {
 		// is a value set
@@ -293,21 +293,20 @@ func (e *ElectricalConnectionCommon) AdjustValueToBeWithinPermittedValuesForPara
 		if len(element.Range) > 0 {
 			if element.Range[0].Min != nil {
 				minValue = element.Range[0].Min.GetValue()
+				hasMin = true
 			}
 			if element.Range[0].Max != nil {
 				maxValue = element.Range[0].Max.GetValue()
+				hasMax = true
 			}
-			hasRange = true
 		}
 	}
 
-	if hasRange {
-		if hasDefaultValue && value < minValue {
-			value = defaultValue
-		}
-		if value > maxValue {
-			value = maxValue
-		}
+	if hasMin && hasDefaultValue && value < minValue {
+		value = defaultValue
+	}
+	if hasMax && value > maxValue {
+		value = maxValue
 	}
 
 	return value
