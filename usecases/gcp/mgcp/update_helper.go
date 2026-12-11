@@ -42,6 +42,13 @@ func (u UpdateConfigurationData) ConfigurationData() model.DeviceConfigurationKe
 	return u.configurationData
 }
 
+func notSupported(errorName string) usecaseapi.UpdateData {
+	return &UpdateData{
+		supported:         false,
+		notSupportedError: fmt.Errorf("id is nil: %s, please check the mgcp configuration", errorName),
+	}
+}
+
 func updateMeasurementData(
 	errorName string,
 	id *model.MeasurementIdType,
@@ -53,10 +60,7 @@ func updateMeasurementData(
 	evaluationEnd *time.Time,
 ) usecaseapi.UpdateData {
 	if id == nil {
-		return &UpdateData{
-			supported:         false,
-			notSupportedError: fmt.Errorf("id is nil: %s, please check the mgcp configuration", errorName),
-		}
+		return notSupported(errorName)
 	}
 
 	updateValueType := UpdateMeasurementData{

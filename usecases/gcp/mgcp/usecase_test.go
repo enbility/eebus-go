@@ -4,6 +4,7 @@ import (
 	"github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/mocks"
 	"github.com/enbility/eebus-go/service"
+	usecaseapi "github.com/enbility/eebus-go/usecases/api"
 	shipapi "github.com/enbility/ship-go/api"
 	"github.com/enbility/ship-go/cert"
 	spineapi "github.com/enbility/spine-go/api"
@@ -118,6 +119,34 @@ func (s *MgcpUsecaseSuite) Test_UseCaseActor() {
 
 	filter.Actor = model.UseCaseActorTypeMonitoringAppliance
 	assert.False(s.T(), localEntity.HasUseCaseSupport(filter))
+}
+
+func (s *MgcpUsecaseSuite) Test_UpdateDataWithoutOptionalConfig() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		nil,
+	)
+	assert.Nil(s.T(), err)
+
+	for _, data := range []usecaseapi.UpdateData{
+		mgcp.UpdateDataCurrentPhaseA(1, nil, nil),
+		mgcp.UpdateDataVoltagePhaseCToA(1, nil, nil),
+		mgcp.UpdateDataFrequency(1, nil, nil),
+	} {
+		assert.False(s.T(), data.Supported())
+		assert.NotNil(s.T(), data.NotSupportedError())
+	}
 }
 
 func (s *MgcpUsecaseSuite) Test_OptionalParameters() {
