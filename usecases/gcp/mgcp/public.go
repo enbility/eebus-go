@@ -152,14 +152,22 @@ func (m *MGCP) Update(updateValueType ...usecaseapi.UpdateData) error {
 	configurations := make([]model.DeviceConfigurationKeyValueDataType, 0)
 
 	for _, update := range updateValueType {
-		switch update.(type) {
+		if !update.Supported() {
+			return update.NotSupportedError()
+		}
+
+		switch update := update.(type) {
 		case usecaseapi.UpdateMeasurementData:
-			measurements = append(measurements, update.(usecaseapi.UpdateMeasurementData).MeasurementData())
+			measurements = append(measurements, update.MeasurementData())
 		case usecaseapi.UpdateConfigurationData:
-			configurations = append(configurations, update.(usecaseapi.UpdateConfigurationData).ConfigurationData())
+			configurations = append(configurations, update.ConfigurationData())
 		default:
 			return errors.New("unsupported updateValueType")
 		}
+	}
+
+	if len(configurations) > 1 {
+		return errors.New("only one PowerLimitationFactor update is supported at a time")
 	}
 
 	if len(measurements) > 0 {
@@ -183,10 +191,6 @@ func (m *MGCP) Update(updateValueType ...usecaseapi.UpdateData) error {
 		err = _configurations.UpdateKeyValueDataForKeyId(configurations[0], nil, *configurations[0].KeyId)
 		if err != nil {
 			return err
-		}
-	} else {
-		if len(configurations) > 1 {
-			return errors.New("only one PowerLimitationFactor update is supported at a time")
 		}
 	}
 
