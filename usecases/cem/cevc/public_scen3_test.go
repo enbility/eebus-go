@@ -143,6 +143,33 @@ func (s *CemCEVCSuite) Test_WriteIncentives() {
 	err = s.sut.WriteIncentives(s.evEntity, data)
 	assert.Nil(s.T(), err)
 
+	descData := &model.IncentiveTableDescriptionDataType{
+		IncentiveTableDescription: []model.IncentiveTableDescriptionType{
+			{
+				TariffDescription: &model.TariffDescriptionDataType{
+					TariffId:  util.Ptr(model.TariffIdType(1)),
+					ScopeType: util.Ptr(model.ScopeTypeTypeSimpleIncentiveTable),
+				},
+				Tier: []model.IncentiveTableDescriptionTierType{
+					{
+						TierDescription:      &model.TierDescriptionDataType{TierId: util.Ptr(model.TierIdType(2))},
+						BoundaryDescription:  []model.TierBoundaryDescriptionDataType{{BoundaryId: util.Ptr(model.TierBoundaryIdType(3))}},
+						IncentiveDescription: []model.IncentiveDescriptionDataType{{IncentiveId: util.Ptr(model.IncentiveIdType(4))}},
+					},
+				},
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeIncentiveTableDescriptionData, descData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	err = s.sut.WriteIncentives(s.evEntity, data)
+	assert.Nil(s.T(), err)
+	sent := string(s.sentMessages[len(s.sentMessages)-1])
+	for _, id := range []string{`"tariffId":1`, `"tierId":2`, `"boundaryId":3`, `"incentiveId":4`} {
+		assert.Contains(s.T(), sent, id)
+	}
+
 	type dataStruct struct {
 		error              bool
 		minSlots, maxSlots uint
