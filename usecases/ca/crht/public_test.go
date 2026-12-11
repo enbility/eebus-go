@@ -194,6 +194,34 @@ func (s *CaCRHTSuite) Test_WriteSetpoint_SharedModeType() {
 	assert.Nil(s.T(), err)
 }
 
+func (s *CaCRHTSuite) Test_Setpoints_SharedSetpoint() {
+	s.addHvacData()
+	s.addSetpointData()
+
+	// a setpoint used by two operation modes is listed once
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	relationData := &model.HvacSystemFunctionSetpointRelationListDataType{
+		HvacSystemFunctionSetpointRelationData: []model.HvacSystemFunctionSetpointRelationDataType{
+			{
+				SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(1)),
+				OperationModeId:  util.Ptr(model.HvacOperationModeIdType(1)),
+				SetpointId:       []model.SetpointIdType{1},
+			},
+			{
+				SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(1)),
+				OperationModeId:  util.Ptr(model.HvacOperationModeIdType(2)),
+				SetpointId:       []model.SetpointIdType{1},
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacSystemFunctionSetPointRelationListData, relationData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := s.sut.Setpoints(s.hvacRoomEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 1, len(data))
+}
+
 // helpers
 
 func (s *CaCRHTSuite) addHvacData() {

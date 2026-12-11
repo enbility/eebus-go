@@ -1,6 +1,8 @@
 package crht
 
 import (
+	"slices"
+
 	"github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
@@ -205,9 +207,14 @@ func (e *CRHT) setpointIds(entity spineapi.EntityRemoteInterface) ([]model.Setpo
 		return nil, err
 	}
 
+	// a setpoint may be related to several operation modes, list it once
 	var ids []model.SetpointIdType
 	for _, relation := range relations {
-		ids = append(ids, relation.SetpointId...)
+		for _, id := range relation.SetpointId {
+			if !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
 	}
 
 	if len(ids) == 0 {
