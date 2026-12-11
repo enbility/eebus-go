@@ -171,6 +171,11 @@ func (e *LPP) loadControlWriteCB(msg *spineapi.Message) {
 			e.EventCB(msg.DeviceRemote.Ski(), msg.DeviceRemote, msg.EntityRemote, LimitWriteApprovalRequired)
 			return
 		}
+
+		// pending writes are keyed by message counter only, so a colliding write can not be offered for approval
+		e.pendingMux.Unlock()
+		go e.approveOrDenyProductionLimit(msg, false, "message counter already pending")
+		return
 	}
 
 	e.pendingMux.Unlock()
@@ -219,6 +224,7 @@ func (e *LPP) deviceConfigurationWriteCB(msg *spineapi.Message) {
 			return
 		}
 		e.pendingDeviceConfigMux.Unlock()
+		go e.approveOrDenyDeviceConfiguration(msg, false, "message counter already pending")
 		return
 	}
 
