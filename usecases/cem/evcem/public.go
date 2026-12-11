@@ -48,7 +48,7 @@ func (e *EVCEM) CurrentPerPhase(entity spineapi.EntityRemoteInterface) (map[mode
 	evMeasurement, err := client.NewMeasurement(e.LocalEntity, entity)
 	evElectricalConnection, err2 := client.NewElectricalConnection(e.LocalEntity, entity)
 	if err != nil || err2 != nil {
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
 	filter := model.MeasurementDescriptionDataType{
@@ -97,7 +97,7 @@ func (e *EVCEM) PowerPerPhase(entity spineapi.EntityRemoteInterface) (map[model.
 	evMeasurement, err := client.NewMeasurement(e.LocalEntity, entity)
 	evElectricalConnection, err2 := client.NewElectricalConnection(e.LocalEntity, entity)
 	if err != nil || err2 != nil {
-		return nil, err
+		return nil, api.ErrDataNotAvailable
 	}
 
 	var data []model.MeasurementDataType
