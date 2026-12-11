@@ -83,12 +83,12 @@ func LoadControlLimits(
 		}
 
 		if paramDesc == nil || limitDesc == nil || limitDesc.LimitId == nil {
-			return
+			continue
 		}
 
 		limitIdData, err := evLoadControl.GetLimitDataForId(*limitDesc.LimitId)
 		if err != nil {
-			return
+			continue
 		}
 
 		var limitValue float64

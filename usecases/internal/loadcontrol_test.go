@@ -158,6 +158,78 @@ func (s *InternalSuite) Test_LoadControlLimits() {
 	assert.Equal(s.T(), 16.0, data[0].Value)
 }
 
+func (s *InternalSuite) Test_LoadControlLimits_PhaseWithoutLimit() {
+	limitType := model.LoadControlLimitTypeTypeMaxValueLimit
+	scope := model.ScopeTypeTypeOverloadProtection
+	category := model.LoadControlCategoryTypeObligation
+
+	filter := model.LoadControlLimitDescriptionDataType{
+		LimitType:     util.Ptr(limitType),
+		LimitCategory: util.Ptr(category),
+		ScopeType:     util.Ptr(scope),
+	}
+
+	// only phase b has a limit, phases a and c are described without one
+	descData := &model.LoadControlLimitDescriptionListDataType{
+		LoadControlLimitDescriptionData: []model.LoadControlLimitDescriptionDataType{
+			{
+				LimitId:       util.Ptr(model.LoadControlLimitIdType(1)),
+				LimitCategory: util.Ptr(category),
+				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
+				LimitType:     util.Ptr(limitType),
+				ScopeType:     util.Ptr(scope),
+			},
+		},
+	}
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.monitoredEntity, model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeLoadControlLimitDescriptionListData, descData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	paramData := &model.ElectricalConnectionParameterDescriptionListDataType{
+		ElectricalConnectionParameterDescriptionData: []model.ElectricalConnectionParameterDescriptionDataType{
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(0)),
+				MeasurementId:          util.Ptr(model.MeasurementIdType(0)),
+				AcMeasuredPhases:       util.Ptr(model.ElectricalConnectionPhaseNameTypeA),
+			},
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(1)),
+				MeasurementId:          util.Ptr(model.MeasurementIdType(1)),
+				AcMeasuredPhases:       util.Ptr(model.ElectricalConnectionPhaseNameTypeB),
+			},
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(2)),
+				MeasurementId:          util.Ptr(model.MeasurementIdType(2)),
+				AcMeasuredPhases:       util.Ptr(model.ElectricalConnectionPhaseNameTypeC),
+			},
+		},
+	}
+	rElFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.monitoredEntity, model.FeatureTypeTypeElectricalConnection, model.RoleTypeServer)
+	_, fErr = rElFeature.UpdateData(true, model.FunctionTypeElectricalConnectionParameterDescriptionListData, paramData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	limitData := &model.LoadControlLimitListDataType{
+		LoadControlLimitData: []model.LoadControlLimitDataType{
+			{
+				LimitId:       util.Ptr(model.LoadControlLimitIdType(1)),
+				IsLimitActive: util.Ptr(true),
+				Value:         model.NewScaledNumberType(16),
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeLoadControlLimitListData, limitData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := LoadControlLimits(s.localEntity, s.monitoredEntity, filter)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), []ucapi.LoadLimitsPhase{
+		{Phase: model.ElectricalConnectionPhaseNameTypeB, IsActive: true, Value: 16},
+	}, data)
+}
+
 func (s *InternalSuite) Test_LoadControlLimits_AudiMobileConnect_1Phase() {
 	var data []ucapi.LoadLimitsPhase
 	var err error
