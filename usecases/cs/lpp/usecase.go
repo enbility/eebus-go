@@ -168,7 +168,9 @@ func (e *LPP) loadControlWriteCB(msg *spineapi.Message) {
 		if _, ok := e.pendingLimits[*msg.RequestHeader.MsgCounter]; !ok {
 			e.pendingLimits[*msg.RequestHeader.MsgCounter] = msg
 			e.pendingMux.Unlock()
-			e.EventCB(msg.DeviceRemote.Ski(), msg.DeviceRemote, msg.EntityRemote, LimitWriteApprovalRequired)
+			if e.EventCB != nil {
+				e.EventCB(msg.DeviceRemote.Ski(), msg.DeviceRemote, msg.EntityRemote, LimitWriteApprovalRequired)
+			}
 			return
 		}
 	}
@@ -215,7 +217,9 @@ func (e *LPP) deviceConfigurationWriteCB(msg *spineapi.Message) {
 			e.pendingDeviceConfigs[*msg.RequestHeader.MsgCounter] = msg
 			// Unlock before calling EventCB to avoid deadlock (EventCB will need to read pendingDeviceConfigs)
 			e.pendingDeviceConfigMux.Unlock()
-			e.EventCB(msg.DeviceRemote.Ski(), msg.DeviceRemote, msg.EntityRemote, ConfigurationWriteApprovalRequired)
+			if e.EventCB != nil {
+				e.EventCB(msg.DeviceRemote.Ski(), msg.DeviceRemote, msg.EntityRemote, ConfigurationWriteApprovalRequired)
+			}
 			return
 		}
 		e.pendingDeviceConfigMux.Unlock()
