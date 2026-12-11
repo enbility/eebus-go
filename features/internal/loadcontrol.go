@@ -117,6 +117,10 @@ func (l *LoadControlCommon) GetLimitDataForFilter(filter model.LoadControlLimitD
 	var result []model.LoadControlLimitDataType
 
 	for _, desc := range descriptions {
+		if desc.LimitId == nil {
+			continue
+		}
+
 		filter2 := model.LoadControlLimitDataType{
 			LimitId: desc.LimitId,
 		}

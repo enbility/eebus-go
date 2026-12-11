@@ -143,6 +143,10 @@ func (m *MeasurementCommon) GetDataForFilter(filter model.MeasurementDescription
 	var result []model.MeasurementDataType
 
 	for _, desc := range descriptions {
+		if desc.MeasurementId == nil {
+			continue
+		}
+
 		filter2 := model.MeasurementDataType{
 			MeasurementId: desc.MeasurementId,
 		}

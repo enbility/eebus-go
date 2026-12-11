@@ -216,6 +216,25 @@ func (s *MeasurementSuite) Test_GetValuesForTypeCommodityScope() {
 	assert.Nil(s.T(), data)
 }
 
+func (s *MeasurementSuite) Test_GetDataForFilter_DescriptionWithoutId() {
+	scope := model.ScopeTypeTypeACPowerTotal
+	fData := &model.MeasurementDescriptionListDataType{
+		MeasurementDescriptionData: []model.MeasurementDescriptionDataType{
+			{
+				MeasurementType: util.Ptr(model.MeasurementTypeTypePower),
+				ScopeType:       util.Ptr(scope),
+			},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeMeasurementDescriptionListData, fData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	s.addData()
+
+	data, err := s.remoteSut.GetDataForFilter(model.MeasurementDescriptionDataType{ScopeType: &scope})
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 0, len(data))
+}
+
 func (s *MeasurementSuite) Test_GetDescriptionsForId() {
 	measurementId := model.MeasurementIdType(0)
 	data, err := s.localSut.GetDescriptionForId(measurementId)
