@@ -472,6 +472,12 @@ func (e *MPC) configureMonitorVoltage(
 		if parameterDescriptionId == nil {
 			return errors.New("could not add parameter description")
 		}
+
+		if e.voltageConfig.ValueConstraintsPerPhase[phase] == nil {
+			continue
+		}
+		e.voltageConfig.ValueConstraintsPerPhase[phase].MeasurementId = e.acVoltagePerPhase[phase]
+		*measurementsConstraintData = append(*measurementsConstraintData, *e.voltageConfig.ValueConstraintsPerPhase[phase])
 	}
 
 	return nil
