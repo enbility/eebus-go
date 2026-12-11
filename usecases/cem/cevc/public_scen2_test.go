@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/enbility/eebus-go/api"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -78,6 +79,20 @@ func (s *CemCEVCSuite) Test_WritePowerLimits() {
 
 	err = s.sut.WritePowerLimits(s.evEntity, data)
 	assert.NotNil(s.T(), err)
+
+	// a matching parameter without permitted values must not yield empty default limits
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeElectricalConnectionPermittedValueSetListData, &model.ElectricalConnectionPermittedValueSetListDataType{
+		ElectricalConnectionPermittedValueSetData: []model.ElectricalConnectionPermittedValueSetDataType{
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(1)),
+			},
+		},
+	}, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.defaultPowerLimits(s.evEntity)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
 
 	elPermDesc := &model.ElectricalConnectionPermittedValueSetListDataType{
 		ElectricalConnectionPermittedValueSetData: []model.ElectricalConnectionPermittedValueSetDataType{
