@@ -118,6 +118,20 @@ func (s *IncentiveTableSuite) Test_GetDescriptionsForScope() {
 	assert.NotEqual(s.T(), nil, data)
 }
 
+func (s *IncentiveTableSuite) Test_GetDescriptions_WithoutTariffDescription() {
+	fData := &model.IncentiveTableDescriptionDataType{
+		IncentiveTableDescription: []model.IncentiveTableDescriptionType{
+			{},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeIncentiveTableDescriptionData, fData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := s.remoteSut.GetDescriptionsForFilter(model.TariffDescriptionDataType{})
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 0, len(data))
+}
+
 func (s *IncentiveTableSuite) Test_GetConstraints() {
 	data, err := s.localSut.GetConstraints()
 	assert.NotNil(s.T(), err)
