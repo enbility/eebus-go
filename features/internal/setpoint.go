@@ -26,6 +26,8 @@ func NewRemoteSetpoint(featureRemote spineapi.FeatureRemoteInterface) *SetpointC
 	}
 }
 
+var _ api.SetpointCommonInterface = (*SetpointCommon)(nil)
+
 // GetSetpointDescriptionsForFilter returns the setpoint descriptions for a given filter
 func (s *SetpointCommon) GetSetpointDescriptionsForFilter(
 	filter model.SetpointDescriptionDataType,
