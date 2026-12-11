@@ -113,6 +113,10 @@ func (svc dynamicReceiverProxy) Call(remote *Remote, methodName string, params j
 	}
 	log.Printf("decoded: %v(%v)", methodName, decodedParams)
 
+	if len(decodedParams) == 0 {
+		return nil, jsonrpc2.ErrInvalidParams
+	}
+
 	var deviceAddress model.AddressDeviceType
 	var entityAddress model.EntityAddressType
 	switch {
@@ -124,6 +128,9 @@ func (svc dynamicReceiverProxy) Call(remote *Remote, methodName string, params j
 
 		return svc.call(remote, deviceInterface, methodName, decodedParams[1:])
 	case json.Unmarshal(decodedParams[0], &entityAddress) == nil:
+		if entityAddress.Device == nil {
+			return nil, jsonrpc2.ErrInvalidParams
+		}
 		deviceInterface := remote.service.LocalDevice().RemoteDeviceForAddress(*entityAddress.Device)
 		if deviceInterface == nil {
 			return nil, jsonrpc2.ErrInvalidParams
