@@ -547,6 +547,10 @@ func (m *MGCP) configureMonitorFrequency(
 		return nil
 	}
 
+	if m.frequencyConfig.ValueSource == nil {
+		return errors.New("mgcp frequency config value source must be configured")
+	}
+
 	m.acFrequency = measurements.AddDescription(model.MeasurementDescriptionDataType{
 		MeasurementType: util.Ptr(model.MeasurementTypeTypeFrequency),
 		CommodityType:   util.Ptr(model.CommodityTypeTypeElectricity),
