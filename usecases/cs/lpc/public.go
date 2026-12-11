@@ -339,10 +339,8 @@ func (e *LPC) ConsumptionNominalMax() (value float64, resultErr error) {
 	}
 
 	filter := model.ElectricalConnectionCharacteristicDataType{
-		ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(0)),
-		ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(0)),
-		CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
-		CharacteristicType:     util.Ptr(e.characteristicType()),
+		CharacteristicContext: util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
+		CharacteristicType:    util.Ptr(e.characteristicType()),
 	}
 	charData, err := ec.GetCharacteristicsForFilter(filter)
 	if err != nil || len(charData) == 0 ||
@@ -367,21 +365,17 @@ func (e *LPC) SetConsumptionNominalMax(value float64) error {
 		return err
 	}
 
-	electricalConnectionid := util.Ptr(model.ElectricalConnectionIdType(0))
-	parameterId := util.Ptr(model.ElectricalConnectionParameterIdType(0))
 	charList, err := ec.GetCharacteristicsForFilter(model.ElectricalConnectionCharacteristicDataType{
-		ElectricalConnectionId: electricalConnectionid,
-		ParameterId:            parameterId,
-		CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
-		CharacteristicType:     util.Ptr(e.characteristicType()),
+		CharacteristicContext: util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
+		CharacteristicType:    util.Ptr(e.characteristicType()),
 	})
 	if err != nil || len(charList) == 0 {
 		return api.ErrDataNotAvailable
 	}
 
 	data := model.ElectricalConnectionCharacteristicDataType{
-		ElectricalConnectionId: electricalConnectionid,
-		ParameterId:            parameterId,
+		ElectricalConnectionId: charList[0].ElectricalConnectionId,
+		ParameterId:            charList[0].ParameterId,
 		CharacteristicId:       charList[0].CharacteristicId,
 		Value:                  model.NewScaledNumberType(value),
 	}

@@ -171,6 +171,29 @@ func (s *CsLPCSuite) Test_ConsumptionNominalMax() {
 	assert.Nil(s.T(), err)
 }
 
+// the characteristic links to the MPC ids, which need not be 0
+func (s *CsLPCSuite) Test_ConsumptionNominalMax_NonZeroIds() {
+	ecFeature := s.sut.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeElectricalConnection, model.RoleTypeServer)
+	ecFeature.SetData(model.FunctionTypeElectricalConnectionCharacteristicListData, &model.ElectricalConnectionCharacteristicListDataType{
+		ElectricalConnectionCharacteristicData: []model.ElectricalConnectionCharacteristicDataType{
+			{
+				ElectricalConnectionId: util.Ptr(model.ElectricalConnectionIdType(1)),
+				ParameterId:            util.Ptr(model.ElectricalConnectionParameterIdType(2)),
+				CharacteristicId:       util.Ptr(model.ElectricalConnectionCharacteristicIdType(0)),
+				CharacteristicContext:  util.Ptr(model.ElectricalConnectionCharacteristicContextTypeEntity),
+				CharacteristicType:     util.Ptr(s.sut.characteristicType()),
+			},
+		},
+	})
+
+	err := s.sut.SetConsumptionNominalMax(10)
+	assert.Nil(s.T(), err)
+
+	value, err := s.sut.ConsumptionNominalMax()
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 10.0, value)
+}
+
 func (s *CsLPCSuite) Test_PendingDeviceConfigurations() {
 	data := s.sut.PendingDeviceConfigurations()
 	assert.Equal(s.T(), 0, len(data))
