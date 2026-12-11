@@ -140,6 +140,22 @@ func (s *DeviceConfigurationSuite) Test_CheckEventPayloadDataForFilter() {
 	assert.True(s.T(), exists)
 	exists = s.remoteSut.CheckEventPayloadDataForFilter(keyData, filter)
 	assert.True(s.T(), exists)
+
+	keyData = &model.DeviceConfigurationKeyValueListDataType{
+		DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{
+			{
+				KeyId: util.Ptr(model.DeviceConfigurationKeyIdType(1)),
+				Value: &model.DeviceConfigurationKeyValueValueType{
+					Duration: model.NewDurationType(2 * time.Hour),
+				},
+			},
+		},
+	}
+
+	exists = s.localSut.CheckEventPayloadDataForFilter(keyData, filter)
+	assert.False(s.T(), exists)
+	exists = s.remoteSut.CheckEventPayloadDataForFilter(keyData, filter)
+	assert.False(s.T(), exists)
 }
 
 func (s *DeviceConfigurationSuite) Test_DescriptionForKeyId() {
