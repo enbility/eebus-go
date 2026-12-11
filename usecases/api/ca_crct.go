@@ -43,6 +43,7 @@ type CaCRCTInterface interface {
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable or the mode is auto
 	//   - ErrDataNotAvailable if the required data is not (yet) available
+	//   - ErrDataInvalid if the value is outside the announced setpoint range
 	//   - and others
 	WriteSetpoint(
 		entity spineapi.EntityRemoteInterface,

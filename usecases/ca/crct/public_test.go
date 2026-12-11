@@ -85,6 +85,21 @@ func (s *CaCRCTSuite) Test_WriteSetpoint() {
 	assert.Nil(s.T(), err)
 }
 
+func (s *CaCRCTSuite) Test_WriteSetpoint_OutOfRange() {
+	s.addHvacData()
+	s.addSetpointData()
+
+	// the eco setpoint is constrained to 16..25 degC
+	_, err := s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 26, nil)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
+
+	_, err = s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 15, nil)
+	assert.ErrorIs(s.T(), err, api.ErrDataInvalid)
+
+	_, err = s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 25, nil)
+	assert.Nil(s.T(), err)
+}
+
 func (s *CaCRCTSuite) Test_WriteSetpoint_AmbiguousSystemFunction() {
 	s.addHvacData()
 
