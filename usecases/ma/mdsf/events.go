@@ -95,7 +95,12 @@ func (e *MDSF) hvacOverrunDataUpdate(payload spineapi.EventPayload) {
 // the HVAC system function data of a device was updated
 func (e *MDSF) hvacSystemFunctionDataUpdate(payload spineapi.EventPayload) {
 	if hvac, err := client.NewHvac(e.LocalEntity, payload.Entity); err == nil {
-		filter := model.HvacSystemFunctionDataType{}
+		systemFunctionId, err := e.systemFunctionId(payload.Entity)
+		if err != nil {
+			return
+		}
+
+		filter := model.HvacSystemFunctionDataType{SystemFunctionId: &systemFunctionId}
 		if hvac.CheckEventPayloadDataForFilter(payload.Data, filter) && e.EventCB != nil {
 			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateOperationMode)
 		}
