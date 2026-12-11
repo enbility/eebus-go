@@ -180,7 +180,7 @@ func (e *CRHSF) registerResultCallback(
 		}
 	}
 	if err := hvac.AddResponseCallback(*msgCounter, cb); err != nil {
-		logging.Log().Debug("failed to add response callback for msgCounter %v: %v", msgCounter, err)
+		logging.Log().Debugf("failed to add response callback for msgCounter %v: %v", *msgCounter, err)
 	}
 }
 
