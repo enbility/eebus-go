@@ -4,9 +4,11 @@ import (
 	"time"
 
 	spineapi "github.com/enbility/spine-go/api"
+	spinemocks "github.com/enbility/spine-go/mocks"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
 )
 
 func (s *CsLPPSuite) Test_loadControlServerAndLimitId() {
@@ -168,4 +170,53 @@ func (s *CsLPPSuite) Test_deviceConfigurationWriteCB() {
 
 func (s *CsLPPSuite) Test_UpdateUseCaseAvailability() {
 	s.sut.UpdateUseCaseAvailability(true)
+}
+
+func (s *CsLPPSuite) Test_writeCB_DenyMalformed() {
+	denied := make(chan struct{}, 1)
+	sender := spinemocks.NewSenderInterface(s.T())
+	sender.EXPECT().ResultError(mock.Anything, mock.Anything, mock.MatchedBy(func(e *model.ErrorType) bool {
+		return e.ErrorNumber == model.ErrorNumberType(7)
+	})).Run(func(*model.HeaderType, *model.FeatureAddressType, *model.ErrorType) {
+		denied <- struct{}{}
+	}).Return(nil).Times(2)
+	device := spinemocks.NewDeviceRemoteInterface(s.T())
+	device.EXPECT().Sender().Return(sender)
+	feature := spinemocks.NewFeatureRemoteInterface(s.T())
+	feature.EXPECT().Device().Return(device)
+
+	writes := []struct {
+		feature spineapi.FeatureLocalInterface
+		cmd     model.CmdType
+	}{
+		{s.loadControlFeature, model.CmdType{
+			LoadControlLimitListData: &model.LoadControlLimitListDataType{},
+		}},
+		{s.deviceConfigurationFeature, model.CmdType{
+			DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{
+				DeviceConfigurationKeyValueData: []model.DeviceConfigurationKeyValueDataType{{}},
+			},
+		}},
+	}
+
+	for i, w := range writes {
+		msg := &spineapi.Message{
+			RequestHeader: &model.HeaderType{
+				MsgCounter: util.Ptr(model.MsgCounterType(800 + i)),
+			},
+			CmdClassifier: model.CmdClassifierTypeWrite,
+			Cmd:           w.cmd,
+			FeatureRemote: feature,
+			DeviceRemote:  s.remoteDevice,
+			EntityRemote:  s.monitoredEntity,
+		}
+		assert.Nil(s.T(), w.feature.HandleMessage(msg))
+
+		select {
+		case <-denied:
+		case <-time.After(time.Second):
+			s.T().Fatalf("write %d not denied", i)
+		}
+	}
+	assert.False(s.T(), s.eventCalled)
 }
