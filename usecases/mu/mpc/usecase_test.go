@@ -188,6 +188,33 @@ func (s *MuMpcUsecaseSuite) Test_MpcRequredParametersError() {
 	assert.NotNil(s.T(), err)
 }
 
+func (s *MuMpcUsecaseSuite) Test_InvalidPhaseNames() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeInverter)
+	source := util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)
+
+	mpc, err := NewMPC(localEntity, s.Event, &MonitorPowerConfig{ValueSourceTotal: source}, nil, nil, nil, nil)
+	assert.Nil(s.T(), err)
+	assert.Nil(s.T(), mpc.AddFeatures())
+
+	electricalConnection, err := server.NewElectricalConnection(localEntity)
+	assert.Nil(s.T(), err)
+	params, err := electricalConnection.GetParameterDescriptionsForFilter(model.ElectricalConnectionParameterDescriptionDataType{
+		MeasurementId: mpc.acPowerTotal,
+	})
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), params, 1)
+	assert.Nil(s.T(), params[0].AcMeasuredPhases)
+
+	mpc, err = NewMPC(localEntity, s.Event,
+		&MonitorPowerConfig{ConnectedPhases: model.ElectricalConnectionPhaseNameTypeAbc, ValueSourceTotal: source},
+		nil, nil,
+		&MonitorVoltageConfig{ValueSourcePerPhase: PhaseMeasurementSourceMap{model.ElectricalConnectionPhaseNameTypeAbc: source}},
+		nil,
+	)
+	assert.Nil(s.T(), err)
+	assert.ErrorContains(s.T(), mpc.AddFeatures(), "voltage phase abc")
+}
+
 func (s *MuMpcUsecaseSuite) Test_getMeasurementDataForId() {
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeInverter)
 

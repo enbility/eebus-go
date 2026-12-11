@@ -243,10 +243,12 @@ func (e *MPC) configureMonitorPower(
 		ElectricalConnectionId:  electricalConnectionId,
 		MeasurementId:           e.acPowerTotal,
 		VoltageType:             util.Ptr(model.ElectricalConnectionVoltageTypeTypeAc),
-		AcMeasuredPhases:        util.Ptr(model.ElectricalConnectionPhaseNameType(e.powerConfig.ConnectedPhases)),
 		AcMeasuredInReferenceTo: util.Ptr(model.ElectricalConnectionPhaseNameTypeNeutral),
 		AcMeasurementType:       util.Ptr(model.ElectricalConnectionAcMeasurementTypeTypeReal),
 		AcMeasurementVariant:    util.Ptr(model.ElectricalConnectionMeasurandVariantTypeRms),
+	}
+	if e.powerConfig.ConnectedPhases != "" {
+		parameterDescription.AcMeasuredPhases = util.Ptr(e.powerConfig.ConnectedPhases)
 	}
 
 	parameterDescriptionId := electricalConnection.AddParameterDescription(parameterDescription)
@@ -430,6 +432,8 @@ func (e *MPC) configureMonitorVoltage(
 				errStr := fmt.Sprintf("power configuration for phase %s is not supported, please check the configuration", phase)
 				return errors.New(errStr)
 			}
+		default:
+			return fmt.Errorf("voltage phase %s is not supported, please check the configuration", phase)
 		}
 		e.acVoltagePerPhase[phase] = measurements.AddDescription(model.MeasurementDescriptionDataType{
 			MeasurementType: util.Ptr(model.MeasurementTypeTypeVoltage),
