@@ -40,7 +40,7 @@ func (e *CEVC) HandleEvent(payload spineapi.EventPayload) {
 	case *model.IncentiveTableConstraintsDataType:
 		e.evIncentiveTableConstraintsDataUpdate(payload)
 
-	case *model.IncentiveDataType:
+	case *model.IncentiveTableDataType:
 		e.evIncentiveTableDataUpdate(payload)
 	}
 }
