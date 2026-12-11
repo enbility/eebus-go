@@ -3,6 +3,7 @@ package client
 import (
 	"errors"
 	"fmt"
+	"reflect"
 
 	"github.com/enbility/eebus-go/api"
 	spineapi "github.com/enbility/spine-go/api"
@@ -134,6 +135,7 @@ func (f *Feature) writeFullList(function model.FunctionType, data any, cmd model
 	// built in between would merge into the stale cache and revert this one
 	prev := f.featureRemote.DataCopy(function)
 	_, _ = f.featureRemote.UpdateData(true, function, data, nil, nil)
+	persisted := f.featureRemote.DataCopy(function)
 
 	// nothing to restore if the remote's state was unknown before
 	if prev == nil {
@@ -141,7 +143,13 @@ func (f *Feature) writeFullList(function model.FunctionType, data any, cmd model
 	}
 
 	_ = f.featureLocal.AddResponseCallback(*msgCounter, func(msg spineapi.ResponseMessage) {
-		if res, ok := msg.Data.(*model.ResultDataType); ok && model.NewErrorTypeFromResult(res) != nil {
+		res, ok := msg.Data.(*model.ResultDataType)
+		if !ok || model.NewErrorTypeFromResult(res) == nil {
+			return
+		}
+
+		// a later write or notify replaced this write's state, keep it
+		if reflect.DeepEqual(f.featureRemote.DataCopy(function), persisted) {
 			_, _ = f.featureRemote.UpdateData(true, function, prev, nil, nil)
 		}
 	})
