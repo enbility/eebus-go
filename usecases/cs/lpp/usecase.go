@@ -139,12 +139,17 @@ func (e *LPP) loadControlWriteCB(msg *spineapi.Message) {
 	if msg.RequestHeader == nil || msg.RequestHeader.MsgCounter == nil ||
 		msg.Cmd.LoadControlLimitListData == nil {
 		logging.Log().Debug("LPP loadControlWriteCB: invalid message")
+		// without a msg counter spine has no pending approval to answer
+		if msg.RequestHeader != nil && msg.RequestHeader.MsgCounter != nil {
+			go e.approveOrDenyProductionLimit(msg, false, "invalid message")
+		}
 		return
 	}
 
 	_, limitId, err := e.loadControlServerAndLimitId()
 	if err != nil {
 		logging.Log().Debug("LPP loadControlWriteCB: error getting limit id")
+		go e.approveOrDenyProductionLimit(msg, false, "limit not available")
 		return
 	}
 
@@ -153,6 +158,7 @@ func (e *LPP) loadControlWriteCB(msg *spineapi.Message) {
 	// we assume there is always only one limit
 	if data == nil || len(data.LoadControlLimitData) == 0 {
 		logging.Log().Debug("LPP loadControlWriteCB: no data")
+		go e.approveOrDenyProductionLimit(msg, false, "no data")
 		return
 	}
 
@@ -206,6 +212,9 @@ func (e *LPP) deviceConfigurationWriteCB(msg *spineapi.Message) {
 	approvalRequired, err := internal.ConfigurationWriteRequiresApproval(msg, e.LocalEntity, configsToApprove)
 	if err != nil {
 		logging.Log().Errorf("LPP deviceConfigurationWriteCB: %s", err.Error())
+		if msg.RequestHeader != nil && msg.RequestHeader.MsgCounter != nil {
+			go e.approveOrDenyDeviceConfiguration(msg, false, err.Error())
+		}
 		return
 	}
 
