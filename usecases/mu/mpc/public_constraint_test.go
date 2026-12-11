@@ -339,6 +339,14 @@ func (s *MuMpcConstraintSuite) Test_VoltagePerPhase() {
 		values, err := s.measurementPhaseSpecificDataForFilter(filter, "", ucapi.PhaseNameMapping)
 		assert.Nil(s.T(), err)
 		assert.Equal(s.T(), []float64{230}, values)
+
+		measurements, err := server.NewMeasurement(s.sut.LocalEntity)
+		assert.Nil(s.T(), err)
+		constraints, err := measurements.GetConstraintsForFilter(model.MeasurementConstraintsDataType{
+			MeasurementId: s.sut.acVoltagePerPhase[model.ElectricalConnectionPhaseNameTypeA],
+		})
+		assert.Nil(s.T(), err)
+		assert.Len(s.T(), constraints, 1)
 	}
 
 	// Test updating the voltage per phase when it is not supported
