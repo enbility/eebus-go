@@ -148,7 +148,7 @@ func main() {
 	}
 
 	ctx, cancelCtx := context.WithCancel(context.Background())
-	if err = r.Listen(ctx, "tcp", net.JoinHostPort("::", strconv.Itoa(3393))); err != nil {
+	if err = r.Listen(ctx, "tcp", net.JoinHostPort("localhost", strconv.Itoa(3393))); err != nil {
 		log.Fatal(err)
 	}
 	log.Print("Started")
