@@ -306,7 +306,7 @@ func (h *controlbox) OnLPCEvent(ski string, device spineapi.DeviceRemoteInterfac
 // LPP Event Handler
 
 func (h *controlbox) sendProductionLimit(entity spineapi.EntityRemoteInterface) {
-	scenarios := h.uclpc.AvailableScenariosForEntity(entity)
+	scenarios := h.uclpp.AvailableScenariosForEntity(entity)
 	if !slices.Contains(scenarios, 1) {
 		return
 	}
