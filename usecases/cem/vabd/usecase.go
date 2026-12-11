@@ -65,7 +65,7 @@ func NewVABD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 		localEntity,
 		model.UseCaseActorTypeCEM,
 		model.UseCaseNameTypeVisualizationOfAggregatedBatteryData,
-		"1.0.1",
+		"1.0.0",
 		"RC1",
 		useCaseScenarios,
 		eventCB,

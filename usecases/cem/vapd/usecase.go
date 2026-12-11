@@ -56,7 +56,7 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 		localEntity,
 		model.UseCaseActorTypeCEM,
 		model.UseCaseNameTypeVisualizationOfAggregatedPhotovoltaicData,
-		"1.0.1",
+		"1.0.0",
 		"RC1",
 		useCaseScenarios,
 		eventCB,

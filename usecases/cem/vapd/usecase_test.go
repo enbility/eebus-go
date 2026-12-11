@@ -19,3 +19,12 @@ func (s *CemVAPDSuite) Test_AddFeatures_GenericClient() {
 		}
 	}
 }
+
+func (s *CemVAPDSuite) Test_UseCaseVersion() {
+	nm := s.service.LocalDevice().NodeManagement()
+	data, ok := nm.DataCopy(model.FunctionTypeNodeManagementUseCaseData).(*model.NodeManagementUseCaseDataType)
+	assert.True(s.T(), ok)
+	assert.Len(s.T(), data.UseCaseInformation, 1)
+	assert.Len(s.T(), data.UseCaseInformation[0].UseCaseSupport, 1)
+	assert.Equal(s.T(), model.SpecificationVersionType("1.0.0"), *data.UseCaseInformation[0].UseCaseSupport[0].UseCaseVersion)
+}
