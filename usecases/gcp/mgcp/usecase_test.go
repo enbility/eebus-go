@@ -89,6 +89,26 @@ func (s *MgcpUsecaseSuite) Test_RequiredParameters() {
 	}
 }
 
+func (s *MgcpUsecaseSuite) Test_FrequencyValueSourceRequired() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		&MonitorFrequencyConfig{},
+	)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), mgcp.AddFeatures())
+}
+
 // MGCP TS 3.2.2.1: the actor SHALL be denoted as "GridConnectionPoint"
 func (s *MgcpUsecaseSuite) Test_UseCaseActor() {
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)

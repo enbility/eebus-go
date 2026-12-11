@@ -188,6 +188,30 @@ func (s *MuMpcUsecaseSuite) Test_MpcRequredParametersError() {
 	assert.NotNil(s.T(), err)
 }
 
+func (s *MuMpcUsecaseSuite) Test_MissingValueSourceError() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeInverter)
+	source := util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)
+	power := &MonitorPowerConfig{ConnectedPhases: model.ElectricalConnectionPhaseNameTypeAbc, ValueSourceTotal: source}
+	nilPhase := PhaseMeasurementSourceMap{model.ElectricalConnectionPhaseNameTypeA: nil}
+
+	for _, tc := range []struct {
+		power     *MonitorPowerConfig
+		current   *MonitorCurrentConfig
+		voltage   *MonitorVoltageConfig
+		frequency *MonitorFrequencyConfig
+	}{
+		{power: &MonitorPowerConfig{ConnectedPhases: model.ElectricalConnectionPhaseNameTypeAbc}},
+		{power: &MonitorPowerConfig{ConnectedPhases: model.ElectricalConnectionPhaseNameTypeAbc, ValueSourceTotal: source, ValueSourcePerPhase: nilPhase}},
+		{power: power, current: &MonitorCurrentConfig{ValueSourcePerPhase: nilPhase}},
+		{power: power, voltage: &MonitorVoltageConfig{ValueSourcePerPhase: nilPhase}},
+		{power: power, frequency: &MonitorFrequencyConfig{}},
+	} {
+		mpc, err := NewMPC(localEntity, s.Event, tc.power, nil, tc.current, tc.voltage, tc.frequency)
+		assert.Nil(s.T(), err)
+		assert.NotNil(s.T(), mpc.AddFeatures())
+	}
+}
+
 func (s *MuMpcUsecaseSuite) Test_getMeasurementDataForId() {
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeInverter)
 
