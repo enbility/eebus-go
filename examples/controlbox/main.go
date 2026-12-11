@@ -6,6 +6,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"encoding/pem"
 	"flag"
 	"fmt"
@@ -272,10 +273,11 @@ func (h *controlbox) sendConsumptionLimit(entity spineapi.EntityRemoteInterface)
 		}
 
 		resultCB := func(msg model.ResultDataType, msgCounter model.MsgCounterType) {
-			if *msg.ErrorNumber == model.ErrorNumberTypeNoError {
+			if msg.ErrorNumber != nil && *msg.ErrorNumber == model.ErrorNumberTypeNoError {
 				fmt.Println("Consumption limit accepted.")
 			} else {
-				fmt.Println("Consumption limit rejected. Code", *msg.ErrorNumber, "Description", *msg.Description)
+				result, _ := json.Marshal(msg)
+				fmt.Println("Consumption limit rejected:", string(result))
 			}
 		}
 		msgCounter, err := h.uclpc.WriteConsumptionLimit(entity, limit, resultCB)
@@ -323,10 +325,11 @@ func (h *controlbox) sendProductionLimit(entity spineapi.EntityRemoteInterface) 
 		}
 
 		resultCB := func(msg model.ResultDataType, msgCounter model.MsgCounterType) {
-			if *msg.ErrorNumber == model.ErrorNumberTypeNoError {
+			if msg.ErrorNumber != nil && *msg.ErrorNumber == model.ErrorNumberTypeNoError {
 				fmt.Println("Production limit accepted.")
 			} else {
-				fmt.Println("Production limit rejected. Code", *msg.ErrorNumber, "Description", *msg.Description)
+				result, _ := json.Marshal(msg)
+				fmt.Println("Production limit rejected:", string(result))
 			}
 		}
 		msgCounter, err := h.uclpp.WriteProductionLimit(entity, limit, resultCB)

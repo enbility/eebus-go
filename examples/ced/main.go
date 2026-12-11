@@ -5,6 +5,7 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/hex"
+	"encoding/json"
 	"encoding/pem"
 	"flag"
 	"fmt"
@@ -219,10 +220,11 @@ func (h *controlbox) sendLimit(entity spineapi.EntityRemoteInterface) {
 		}
 
 		resultCB := func(msg model.ResultDataType, msgCounter model.MsgCounterType) {
-			if *msg.ErrorNumber == model.ErrorNumberTypeNoError {
+			if msg.ErrorNumber != nil && *msg.ErrorNumber == model.ErrorNumberTypeNoError {
 				fmt.Println("Limit accepted.")
 			} else {
-				fmt.Println("Limit rejected. Code", *msg.ErrorNumber, "Description", *msg.Description)
+				result, _ := json.Marshal(msg)
+				fmt.Println("Limit rejected:", string(result))
 			}
 		}
 		msgCounter, err := h.uclpc.WriteConsumptionLimit(entity, limit, resultCB)
