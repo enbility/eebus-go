@@ -3,6 +3,7 @@ package lpc
 import (
 	"time"
 
+	"github.com/enbility/eebus-go/api"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -13,6 +14,16 @@ func (s *CsLPCSuite) Test_loadControlServerAndLimitId() {
 	lc, _, err := s.sut.loadControlServerAndLimitId()
 	assert.NotNil(s.T(), lc)
 	assert.Nil(s.T(), err)
+
+	// a duplicate limit description makes the limit id ambiguous
+	lc.AddLimitDescription(model.LoadControlLimitDescriptionDataType{
+		LimitType:      util.Ptr(model.LoadControlLimitTypeTypeSignDependentAbsValueLimit),
+		LimitCategory:  util.Ptr(model.LoadControlCategoryTypeObligation),
+		LimitDirection: util.Ptr(model.EnergyDirectionTypeConsume),
+		ScopeType:      util.Ptr(model.ScopeTypeTypeActivePowerLimit),
+	})
+	_, _, err = s.sut.loadControlServerAndLimitId()
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
 
 	f := s.sut.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
 	f.UpdateData(model.FunctionTypeLoadControlLimitDescriptionListData, &model.LoadControlLimitDescriptionListDataType{}, nil, nil)

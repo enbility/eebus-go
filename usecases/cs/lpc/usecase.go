@@ -106,16 +106,14 @@ func (e *LPC) loadControlServerAndLimitId() (lc *server.LoadControl, limitid mod
 		ScopeType:      util.Ptr(model.ScopeTypeTypeActivePowerLimit),
 	}
 	descriptions, err := lc.GetLimitDescriptionsForFilter(filter)
-	if err != nil || len(descriptions) != 1 || descriptions[0].LimitId == nil {
+	if err != nil {
 		return
 	}
-	description := descriptions[0]
-
-	if description.LimitId == nil {
-		return
+	if len(descriptions) != 1 || descriptions[0].LimitId == nil {
+		return lc, limitid, api.ErrDataNotAvailable
 	}
 
-	return lc, *description.LimitId, nil
+	return lc, *descriptions[0].LimitId, nil
 }
 
 func (e *LPC) approveOrDenyConsumptionLimit(msg *spineapi.Message, approve bool, reason string) {
