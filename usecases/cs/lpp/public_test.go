@@ -93,7 +93,7 @@ func (s *CsLPPSuite) Test_Failsafe() {
 
 	// The actual tests of the functionality is located in the util package
 	duration, changeable, err := s.sut.FailsafeDurationMinimum()
-	assert.Equal(s.T(), time.Duration(0), duration)
+	assert.Equal(s.T(), 2*time.Hour, duration)
 	assert.Equal(s.T(), true, changeable)
 	assert.Nil(s.T(), err)
 

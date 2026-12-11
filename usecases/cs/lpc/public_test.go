@@ -5,6 +5,7 @@ import (
 
 	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
+	"github.com/enbility/eebus-go/usecases/cs/lpp"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -94,7 +95,7 @@ func (s *CsLPCSuite) Test_Failsafe() {
 
 	// The actual tests of the functionality is located in the util package
 	duration, changeable, err := s.sut.FailsafeDurationMinimum()
-	assert.Equal(s.T(), time.Duration(0), duration)
+	assert.Equal(s.T(), 2*time.Hour, duration)
 	assert.Equal(s.T(), true, changeable)
 	assert.Nil(s.T(), err)
 
@@ -115,6 +116,13 @@ func (s *CsLPCSuite) Test_Failsafe() {
 	duration, changeable, err = s.sut.FailsafeDurationMinimum()
 	assert.Equal(s.T(), time.Duration(time.Hour*2), duration)
 	assert.Equal(s.T(), true, changeable)
+	assert.Nil(s.T(), err)
+
+	// adding LPP must not reset the shared failsafe duration minimum
+	assert.Nil(s.T(), s.sut.SetFailsafeDurationMinimum(3*time.Hour, true))
+	assert.Nil(s.T(), lpp.NewLPP(s.sut.LocalEntity, nil).AddFeatures())
+	duration, _, err = s.sut.FailsafeDurationMinimum()
+	assert.Equal(s.T(), 3*time.Hour, duration)
 	assert.Nil(s.T(), err)
 }
 

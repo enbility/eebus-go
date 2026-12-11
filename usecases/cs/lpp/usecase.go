@@ -3,6 +3,7 @@ package lpp
 import (
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/enbility/eebus-go/api"
 	features "github.com/enbility/eebus-go/features/client"
@@ -321,20 +322,21 @@ func (e *LPP) AddFeatures() error {
 		return err
 	}
 
-	value = &model.DeviceConfigurationKeyValueValueType{
-		Duration: model.NewDurationType(0),
-	}
-	if err := dcs.UpdateKeyValueDataForFilter(
-		model.DeviceConfigurationKeyValueDataType{
-			Value:             value,
-			IsValueChangeable: util.Ptr(true),
-		},
-		nil,
-		model.DeviceConfigurationKeyValueDescriptionDataType{
-			KeyName: util.Ptr(model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum),
-		},
-	); err != nil {
-		return err
+	// LPC and LPP share this value: keep an existing one, else preset the spec minimum of 2h
+	if _, err := dcs.GetKeyValueDataForFilter(filter); err != nil {
+		value = &model.DeviceConfigurationKeyValueValueType{
+			Duration: model.NewDurationType(2 * time.Hour),
+		}
+		if err := dcs.UpdateKeyValueDataForFilter(
+			model.DeviceConfigurationKeyValueDataType{
+				Value:             value,
+				IsValueChangeable: util.Ptr(true),
+			},
+			nil,
+			filter,
+		); err != nil {
+			return err
+		}
 	}
 
 	f = e.LocalEntity.GetOrAddFeature(model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)

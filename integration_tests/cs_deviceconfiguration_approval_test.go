@@ -61,7 +61,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 	})
 
 	t.Run("does not write when one use case denies", func(t *testing.T) {
@@ -74,7 +74,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 		setup.lpp.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, false, "denied")
 
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 	})
 
 	t.Run("writes only after both use cases approve", func(t *testing.T) {
@@ -85,7 +85,7 @@ func TestCSDeviceConfigurationApprovalRequiresLPCAndLPPForFailsafeDurationMinimu
 		setup.requireBothUsecasesPendingFailsafeDurationMinimum(t)
 
 		setup.lpc.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
-		setup.requireFailsafeDurationMinimumValue(t, 0)
+		setup.requireFailsafeDurationMinimumValue(t, 2*time.Hour)
 
 		setup.lpp.ApproveOrDenyDeviceConfiguration(setup.writeMessageCount, true, "")
 
