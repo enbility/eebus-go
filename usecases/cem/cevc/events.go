@@ -114,6 +114,11 @@ func (e *CEVC) evTimeSeriesDescriptionDataUpdate(payload spineapi.EventPayload) 
 		}
 	}
 
+	e.evEnergyDemandUpdate(payload)
+}
+
+// the time series descriptions or data of an EV were updated
+func (e *CEVC) evEnergyDemandUpdate(payload spineapi.EventPayload) {
 	// check if we are required to update the plan
 	if !e.evCheckTimeSeriesDescriptionConstraintsUpdateRequired(payload.Entity) {
 		return
@@ -147,6 +152,9 @@ func (e *CEVC) evTimeSeriesDescriptionDataUpdate(payload spineapi.EventPayload) 
 
 // the load control limit data of an EV was updated
 func (e *CEVC) evTimeSeriesDataUpdate(payload spineapi.EventPayload) {
+	// the demand is read from data that may arrive after the descriptions
+	e.evEnergyDemandUpdate(payload)
+
 	if _, err := e.ChargePlan(payload.Entity); err == nil && e.EventCB != nil {
 		e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateChargePlan)
 	}
