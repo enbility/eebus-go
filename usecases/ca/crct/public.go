@@ -14,7 +14,7 @@ import (
 
 // Scenario 1
 
-// return the current room cooling temperature setpoints of the HVAC room entity,
+// return the current room cooling temperature setpoints of the HVAC room entity in degC,
 // returns ErrDataNotAvailable if no such data is (yet) available
 func (e *CRCT) Setpoints(entity spineapi.EntityRemoteInterface) ([]ucapi.Setpoint, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -38,6 +38,11 @@ func (e *CRCT) Setpoints(entity spineapi.EntityRemoteInterface) ([]ucapi.Setpoin
 			continue
 		}
 
+		unit, err := setpointUnit(sp, id)
+		if err != nil {
+			continue
+		}
+
 		setpoint := ucapi.Setpoint{
 			Id: uint(id),
 			// if absent, the setpoint is active and changeable
@@ -45,13 +50,13 @@ func (e *CRCT) Setpoints(entity spineapi.EntityRemoteInterface) ([]ucapi.Setpoin
 			IsChangeable: data.IsSetpointChangeable == nil || *data.IsSetpointChangeable,
 		}
 		if data.Value != nil {
-			setpoint.Value = data.Value.GetValue()
+			setpoint.Value, _ = convertTemperature(data.Value.GetValue(), unit, model.UnitOfMeasurementTypedegC)
 		}
 		if data.ValueMin != nil {
-			setpoint.MinValue = data.ValueMin.GetValue()
+			setpoint.MinValue, _ = convertTemperature(data.ValueMin.GetValue(), unit, model.UnitOfMeasurementTypedegC)
 		}
 		if data.ValueMax != nil {
-			setpoint.MaxValue = data.ValueMax.GetValue()
+			setpoint.MaxValue, _ = convertTemperature(data.ValueMax.GetValue(), unit, model.UnitOfMeasurementTypedegC)
 		}
 
 		setpoints = append(setpoints, setpoint)
@@ -64,7 +69,7 @@ func (e *CRCT) Setpoints(entity spineapi.EntityRemoteInterface) ([]ucapi.Setpoin
 	return setpoints, nil
 }
 
-// return the constraints for the room cooling temperature setpoints,
+// return the constraints for the room cooling temperature setpoints in degC,
 // returns ErrDataNotAvailable if no such data is (yet) available
 func (e *CRCT) SetpointConstraints(entity spineapi.EntityRemoteInterface) ([]ucapi.SetpointConstraints, error) {
 	if !e.IsCompatibleEntityType(entity) {
@@ -88,17 +93,22 @@ func (e *CRCT) SetpointConstraints(entity spineapi.EntityRemoteInterface) ([]uca
 			continue
 		}
 
+		unit, err := setpointUnit(sp, id)
+		if err != nil {
+			continue
+		}
+
 		constraint := ucapi.SetpointConstraints{
 			Id: uint(id),
 		}
 		if data.SetpointRangeMin != nil {
-			constraint.MinValue = data.SetpointRangeMin.GetValue()
+			constraint.MinValue, _ = convertTemperature(data.SetpointRangeMin.GetValue(), unit, model.UnitOfMeasurementTypedegC)
 		}
 		if data.SetpointRangeMax != nil {
-			constraint.MaxValue = data.SetpointRangeMax.GetValue()
+			constraint.MaxValue, _ = convertTemperature(data.SetpointRangeMax.GetValue(), unit, model.UnitOfMeasurementTypedegC)
 		}
 		if data.SetpointStepSize != nil {
-			constraint.StepSize = data.SetpointStepSize.GetValue()
+			constraint.StepSize = temperatureStepToCelsius(data.SetpointStepSize.GetValue(), unit)
 		}
 
 		constraints = append(constraints, constraint)
@@ -146,10 +156,20 @@ func (e *CRCT) WriteSetpoint(
 		return nil, api.ErrNotSupported
 	}
 
+	unit, err := setpointUnit(sp, setpointId)
+	if err != nil {
+		return nil, err
+	}
+
+	value, err := convertTemperature(degC, model.UnitOfMeasurementTypedegC, unit)
+	if err != nil {
+		return nil, err
+	}
+
 	data := []model.SetpointDataType{
 		{
 			SetpointId: util.Ptr(setpointId),
-			Value:      model.NewScaledNumberType(degC),
+			Value:      model.NewScaledNumberType(value),
 		},
 	}
 
@@ -218,7 +238,7 @@ func (e *CRCT) setpointIdForMode(
 		OperationModeType: util.Ptr(model.HvacOperationModeTypeType(mode)),
 	}
 	modeDescriptions, err := hvac.GetHvacOperationModeDescriptionsForFilter(modeFilter)
-	if err != nil || len(modeDescriptions) == 0 {
+	if err != nil {
 		return 0, api.ErrDataNotAvailable
 	}
 
@@ -227,16 +247,11 @@ func (e *CRCT) setpointIdForMode(
 		return 0, err
 	}
 
-	// the mode type may exist once per system function, so match every
-	// description id against the cooling relations, not just the first one
-	for _, description := range modeDescriptions {
-		if description.OperationModeId == nil {
-			continue
-		}
-
+	// several operation modes may share a type, e.g. across system functions
+	for _, desc := range modeDescriptions {
 		for _, relation := range relations {
-			if relation.OperationModeId != nil &&
-				*relation.OperationModeId == *description.OperationModeId &&
+			if desc.OperationModeId != nil && relation.OperationModeId != nil &&
+				*relation.OperationModeId == *desc.OperationModeId &&
 				len(relation.SetpointId) == 1 {
 				return relation.SetpointId[0], nil
 			}
@@ -269,4 +284,53 @@ func (e *CRCT) setpointRelations(
 	}
 
 	return hvac.GetHvacSystemFunctionSetpointRelationsForFilter(relationFilter)
+}
+
+// return the announced unit of a setpoint, one of degC, degF or K
+func setpointUnit(sp *client.Setpoint, id model.SetpointIdType) (model.UnitOfMeasurementType, error) {
+	desc, err := sp.GetSetpointDescriptionForId(id)
+	if err != nil || desc.Unit == nil {
+		return "", api.ErrDataNotAvailable
+	}
+
+	switch *desc.Unit {
+	case model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypedegF, model.UnitOfMeasurementTypeK:
+		return *desc.Unit, nil
+	default:
+		return "", api.ErrDataInvalid
+	}
+}
+
+// convertTemperature converts a temperature value between degC, degF and K
+func convertTemperature(value float64, from, to model.UnitOfMeasurementType) (float64, error) {
+	var celsius float64
+	switch from {
+	case model.UnitOfMeasurementTypedegC:
+		celsius = value
+	case model.UnitOfMeasurementTypedegF:
+		celsius = (value - 32) * 5 / 9
+	case model.UnitOfMeasurementTypeK:
+		celsius = value - 273.15
+	default:
+		return 0, api.ErrNotSupported
+	}
+
+	switch to {
+	case model.UnitOfMeasurementTypedegC:
+		return celsius, nil
+	case model.UnitOfMeasurementTypedegF:
+		return celsius*9/5 + 32, nil
+	case model.UnitOfMeasurementTypeK:
+		return celsius + 273.15, nil
+	default:
+		return 0, api.ErrNotSupported
+	}
+}
+
+// temperatureStepToCelsius converts a temperature difference to degC
+func temperatureStepToCelsius(step float64, unit model.UnitOfMeasurementType) float64 {
+	if unit == model.UnitOfMeasurementTypedegF {
+		return step * 5 / 9
+	}
+	return step
 }

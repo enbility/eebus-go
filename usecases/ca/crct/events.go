@@ -29,6 +29,12 @@ func (e *CRCT) HandleEvent(payload spineapi.EventPayload) {
 	case *model.HvacSystemFunctionDescriptionListDataType:
 		e.hvacSystemFunctionDescriptionDataUpdate(payload.Entity)
 
+	case *model.HvacSystemFunctionSetpointRelationListDataType:
+		// the relations select the cooling setpoints, so they may arrive after the setpoint data
+		if e.EventCB != nil {
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateSetpoints)
+		}
+
 	case *model.SetpointDescriptionListDataType:
 		e.setpointDescriptionDataUpdate(payload.Entity)
 
