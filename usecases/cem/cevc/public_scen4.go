@@ -130,7 +130,7 @@ func (e *CEVC) ChargePlan(entity spineapi.EntityRemoteInterface) (ucapi.ChargePl
 				currentEnd = newSlot.End
 			}
 		} else if slot.TimePeriod != nil && slot.TimePeriod.EndTime != nil {
-			if time, err := slot.TimePeriod.StartTime.GetTime(); err == nil {
+			if time, err := slot.TimePeriod.EndTime.GetTime(); err == nil {
 				newSlot.End = time
 				currentEnd = newSlot.End
 			}
