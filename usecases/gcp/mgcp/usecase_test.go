@@ -240,6 +240,29 @@ func (s *MgcpUsecaseSuite) Test_getMeasurementForId() {
 	assert.Equal(s.T(), value, m)
 }
 
+func (s *MgcpUsecaseSuite) Test_PowerLimitationFactorWithoutConfig() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		nil,
+	)
+	assert.Nil(s.T(), err)
+	assert.Nil(s.T(), mgcp.AddFeatures())
+
+	_, err = mgcp.PowerLimitationFactor()
+	assert.ErrorIs(s.T(), err, api.ErrMissingData)
+}
+
 func (s *GcpMpcgSuite) Test_AddFeaturesConfigurationNilError() {
 	localEntity := spinemocks.NewEntityLocalInterface(s.T())
 	s.sut.LocalEntity = localEntity

@@ -19,6 +19,10 @@ import (
 //   - ErrMissingData if the id is not available
 //   - and others
 func (m *MGCP) PowerLimitationFactor() (float64, error) {
+	if m.pvFeedInLimitationFactor == nil {
+		return 0, api.ErrMissingData
+	}
+
 	_configurations, err := server.NewDeviceConfiguration(m.LocalEntity)
 	if err != nil {
 		return 0, err
