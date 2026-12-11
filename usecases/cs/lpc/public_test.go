@@ -3,7 +3,6 @@ package lpc
 import (
 	"time"
 
-	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
@@ -119,40 +118,40 @@ func (s *CsLPCSuite) Test_Failsafe() {
 }
 
 func (s *CsLPCSuite) Test_Heartbeat() {
-	assert.Nil(s.T(), s.sut.heartbeatDiag)
+	assert.Nil(s.T(), s.sut.heartbeatEntity)
 
 	value := s.sut.IsHeartbeatWithinDuration()
 	assert.False(s.T(), value)
 
-	remoteDiagServer := s.monitoredEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
-	assert.NotNil(s.T(), remoteDiagServer)
+	s.sut.heartbeatEntity = s.monitoredEntity
 
-	var err error
-	s.sut.heartbeatDiag, err = client.NewDeviceDiagnosis(s.sut.LocalEntity, s.monitoredEntity)
-	assert.NotNil(s.T(), s.sut.heartbeatDiag)
-	assert.Nil(s.T(), err)
-
-	// add heartbeat data to the remoteDiagServer
-	timestamp := time.Now().Add(-time.Second * 121)
+	// the remote clock is behind, only the local receipt time counts
 	data := &model.DeviceDiagnosisHeartbeatDataType{
-		Timestamp:        model.NewAbsoluteOrRelativeTimeTypeFromTime(timestamp),
+		Timestamp:        model.NewAbsoluteOrRelativeTimeTypeFromTime(time.Now().Add(-3 * time.Minute)),
 		HeartbeatCounter: util.Ptr(uint64(1)),
 		HeartbeatTimeout: model.NewDurationType(time.Second * 120),
 	}
-	_, err1 := remoteDiagServer.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
-	assert.Nil(s.T(), err1)
+	remoteDiagServer := s.monitoredEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeDeviceDiagnosis, model.RoleTypeServer)
+	assert.NotNil(s.T(), remoteDiagServer)
+	_, err := remoteDiagServer.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
+	assert.Nil(s.T(), err)
 
-	value = s.sut.IsHeartbeatWithinDuration()
-	assert.False(s.T(), value)
-
-	timestamp = time.Now()
-	data.Timestamp = model.NewAbsoluteOrRelativeTimeTypeFromTime(timestamp)
-
-	_, err1 = remoteDiagServer.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
-	assert.Nil(s.T(), err1)
+	s.sut.HandleEvent(spineapi.EventPayload{
+		Device:        s.monitoredEntity.Device(),
+		Entity:        s.monitoredEntity,
+		EventType:     spineapi.EventTypeDataChange,
+		ChangeType:    spineapi.ElementChangeUpdate,
+		Function:      model.FunctionTypeDeviceDiagnosisHeartbeatData,
+		CmdClassifier: util.Ptr(model.CmdClassifierTypeNotify),
+		Data:          data,
+	})
 
 	value = s.sut.IsHeartbeatWithinDuration()
 	assert.True(s.T(), value)
+
+	s.sut.heartbeatReceived = time.Now().Add(-121 * time.Second)
+	value = s.sut.IsHeartbeatWithinDuration()
+	assert.False(s.T(), value)
 
 	s.sut.StopHeartbeat()
 	s.sut.StartHeartbeat()
