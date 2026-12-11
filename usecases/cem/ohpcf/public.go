@@ -73,7 +73,7 @@ func (o *OHPCF) OptionalPowerConsumption(entity spineapi.EntityRemoteInterface) 
 	var power *float64
 	var maxPower *float64
 	for _, value := range slot[0].ValueList.Value {
-		if value.ValueType == nil {
+		if value.ValueType == nil || value.Value == nil {
 			continue
 		}
 
