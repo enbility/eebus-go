@@ -2,6 +2,7 @@ package server
 
 import (
 	"errors"
+	"reflect"
 
 	"github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/features/internal"
@@ -44,16 +45,16 @@ func (e *ElectricalConnection) GetOrAddIdForDescription(
 
 	descriptionData := e.featureLocal.DataCopy(model.FunctionTypeElectricalConnectionDescriptionListData).(*model.ElectricalConnectionDescriptionListDataType)
 
+	wanted := electricalConnectionDescription
+	wanted.ElectricalConnectionId = nil
+
 	if descriptionData != nil && descriptionData.ElectricalConnectionDescriptionData != nil {
 		for _, description := range descriptionData.ElectricalConnectionDescriptionData {
-			if description.ElectricalConnectionId != nil &&
-				description.PowerSupplyType == electricalConnectionDescription.PowerSupplyType &&
-				description.AcConnectedPhases == electricalConnectionDescription.AcConnectedPhases &&
-				description.AcRmsPeriodDuration == electricalConnectionDescription.AcRmsPeriodDuration &&
-				description.PositiveEnergyDirection == electricalConnectionDescription.PositiveEnergyDirection &&
-				description.ScopeType == electricalConnectionDescription.ScopeType &&
-				description.Label == electricalConnectionDescription.Label &&
-				description.Description == electricalConnectionDescription.Description {
+			existing := description
+			existing.ElectricalConnectionId = nil
+
+			// compare values, not pointers
+			if description.ElectricalConnectionId != nil && reflect.DeepEqual(existing, wanted) {
 				electricalConnectionId = description.ElectricalConnectionId
 				return electricalConnectionId, nil
 			} else if description.ElectricalConnectionId != nil {
