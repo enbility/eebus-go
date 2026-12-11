@@ -100,3 +100,15 @@ func (s *CaCRHTSuite) Test_setpointConstraintsDataUpdate() {
 	s.sut.setpointConstraintsDataUpdate(payload)
 	assert.True(s.T(), s.eventCalled)
 }
+
+func (s *CaCRHTSuite) Test_setpointRelationDataUpdate() {
+	payload := spineapi.EventPayload{
+		Ski:        remoteSki,
+		Entity:     s.hvacRoomEntity,
+		EventType:  spineapi.EventTypeDataChange,
+		ChangeType: spineapi.ElementChangeUpdate,
+		Data:       util.Ptr(model.HvacSystemFunctionSetpointRelationListDataType{}),
+	}
+	s.sut.HandleEvent(payload)
+	assert.True(s.T(), s.eventCalled)
+}

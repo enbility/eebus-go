@@ -13,7 +13,7 @@ type CaCRHTInterface interface {
 
 	// Scenario 1
 
-	// return the current room heating temperature setpoints
+	// return the current room heating temperature setpoints, values in degC
 	//
 	// parameters:
 	//   - entity: the entity of the HVAC room
@@ -23,7 +23,7 @@ type CaCRHTInterface interface {
 	//   - and others
 	Setpoints(entity spineapi.EntityRemoteInterface) ([]Setpoint, error)
 
-	// return the constraints for the room heating temperature setpoints
+	// return the constraints for the room heating temperature setpoints, values in degC
 	//
 	// parameters:
 	//   - entity: the entity of the HVAC room
@@ -38,7 +38,7 @@ type CaCRHTInterface interface {
 	// parameters:
 	//   - entity: the entity of the HVAC room
 	//   - mode: the heating operation mode the setpoint is used for (on, off or eco)
-	//   - degC: the temperature setpoint in degree Celsius
+	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
 	//
 	// possible errors:
 	//   - ErrNotSupported if the setpoint is not changeable or the mode is auto

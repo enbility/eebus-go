@@ -126,6 +126,74 @@ func (s *CaCRHTSuite) Test_WriteSetpoint_WriteNotAdvertised() {
 	assert.ErrorIs(s.T(), err, api.ErrOperationOnFunctionNotSupported)
 }
 
+func (s *CaCRHTSuite) Test_Fahrenheit() {
+	s.addHvacData()
+	s.addSetpointDescriptions(model.UnitOfMeasurementTypedegF)
+
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeSetpoint, model.RoleTypeServer)
+	spData := &model.SetpointListDataType{
+		SetpointData: []model.SetpointDataType{
+			{SetpointId: util.Ptr(model.SetpointIdType(1)), Value: model.NewScaledNumberType(68)},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeSetpointListData, spData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	constraintsData := &model.SetpointConstraintsListDataType{
+		SetpointConstraintsData: []model.SetpointConstraintsDataType{
+			{
+				SetpointId:       util.Ptr(model.SetpointIdType(1)),
+				SetpointRangeMin: model.NewScaledNumberType(50),
+				SetpointRangeMax: model.NewScaledNumberType(86),
+				SetpointStepSize: model.NewScaledNumberType(9),
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeSetpointConstraintsListData, constraintsData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := s.sut.Setpoints(s.hvacRoomEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 20.0, data[0].Value)
+
+	constraints, err := s.sut.SetpointConstraints(s.hvacRoomEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 10.0, constraints[0].MinValue)
+	assert.Equal(s.T(), 30.0, constraints[0].MaxValue)
+	assert.Equal(s.T(), 5.0, constraints[0].StepSize)
+
+	_, err = s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 25, nil)
+	assert.Nil(s.T(), err)
+
+	// 25 degC is written as 77 degF
+	value, err := convertTemperature(25, model.UnitOfMeasurementTypedegC, model.UnitOfMeasurementTypedegF)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 77.0, value)
+}
+
+func (s *CaCRHTSuite) Test_WriteSetpoint_SharedModeType() {
+	s.addHvacData()
+
+	// a second eco mode not related to heating must not hide the heating one
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	modeData := &model.HvacOperationModeDescriptionListDataType{
+		HvacOperationModeDescriptionData: []model.HvacOperationModeDescriptionDataType{
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(9)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeEco),
+			},
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(1)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeEco),
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacOperationModeDescriptionListData, modeData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err := s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 19, nil)
+	assert.Nil(s.T(), err)
+}
+
 // helpers
 
 func (s *CaCRHTSuite) addHvacData() {
@@ -176,6 +244,33 @@ func (s *CaCRHTSuite) addHvacData() {
 		},
 	}
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeHvacSystemFunctionSetPointRelationListData, relationData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	s.addSetpointDescriptions(model.UnitOfMeasurementTypedegC)
+}
+
+func (s *CaCRHTSuite) addSetpointDescriptions(unit model.UnitOfMeasurementType) {
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeSetpoint, model.RoleTypeServer)
+
+	descData := &model.SetpointDescriptionListDataType{
+		SetpointDescriptionData: []model.SetpointDescriptionDataType{
+			{
+				SetpointId:    util.Ptr(model.SetpointIdType(1)),
+				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
+				SetpointType:  util.Ptr(model.SetpointTypeTypeValueAbsolute),
+				Unit:          util.Ptr(unit),
+				ScopeType:     util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
+			},
+			{
+				SetpointId:    util.Ptr(model.SetpointIdType(2)),
+				MeasurementId: util.Ptr(model.MeasurementIdType(1)),
+				SetpointType:  util.Ptr(model.SetpointTypeTypeValueAbsolute),
+				Unit:          util.Ptr(unit),
+				ScopeType:     util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeSetpointDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 }
 
