@@ -26,6 +26,8 @@ func NewRemoteHvac(featureRemote spineapi.FeatureRemoteInterface) *HvacCommon {
 	}
 }
 
+var _ api.HvacCommonInterface = (*HvacCommon)(nil)
+
 // GetHvacSystemFunctionDescriptionsForFilter returns the system function descriptions for a given filter
 func (h *HvacCommon) GetHvacSystemFunctionDescriptionsForFilter(
 	filter model.HvacSystemFunctionDescriptionDataType,
