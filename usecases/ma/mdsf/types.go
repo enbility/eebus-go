@@ -8,16 +8,16 @@ const (
 	// Use `RemoteEntities` to get the current data
 	UseCaseSupportUpdate api.EventType = "ma-mdsf-UseCaseSupportUpdate"
 
-	// Room DHW operation mode data updated
+	// DHW system function data updated, including the overrun active flag
 	//
-	// Use `CurrentOperationMode` to get the current data
+	// Use `CurrentOperationMode` or `IsOverrunActive` to get the current data
 	//
-	// Use Case MDSF, Scenario 1
+	// Use Case MDSF, Scenarios 1 and 2
 	DataUpdateOperationMode api.EventType = "ma-mdsf-DataUpdateOperationMode"
 
 	// DHW overrun data updated
 	//
-	// Use `IsOverrunActive` or `OverrunStatus` to get the current data
+	// Use `OverrunStatus` to get the current data
 	//
 	// Use Case MDSF, Scenario 2
 	DataUpdateOverrun api.EventType = "ma-mdsf-DataUpdateOverrun"
