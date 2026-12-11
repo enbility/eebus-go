@@ -43,11 +43,24 @@ func (s *CemCEVCSuite) Test_Events() {
 	payload.Data = util.Ptr(model.IncentiveTableConstraintsDataType{})
 	s.sut.HandleEvent(payload)
 
-	payload.Data = util.Ptr(model.IncentiveDataType{})
+	payload.Data = util.Ptr(model.IncentiveTableDataType{})
 	s.sut.HandleEvent(payload)
 
 	payload.Data = util.Ptr(model.NodeManagementUseCaseDataType{})
 	s.sut.HandleEvent(payload)
+}
+
+func (s *CemCEVCSuite) Test_Events_IncentiveTableData() {
+	payload := spineapi.EventPayload{
+		Ski:        remoteSki,
+		Device:     s.remoteDevice,
+		Entity:     s.evEntity,
+		EventType:  spineapi.EventTypeDataChange,
+		ChangeType: spineapi.ElementChangeUpdate,
+		Data:       util.Ptr(model.IncentiveTableDataType{}),
+	}
+	s.sut.HandleEvent(payload)
+	assert.True(s.T(), s.eventCalled)
 }
 
 func (s *CemCEVCSuite) Test_Failures() {
