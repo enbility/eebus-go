@@ -123,7 +123,7 @@ func (s *CaCRHTSuite) Test_WriteSetpoint_WriteNotAdvertised() {
 
 	// the write must be rejected when the remote does not advertise Write()
 	_, err := s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 19, nil)
-	assert.ErrorIs(s.T(), err, api.ErrNotSupported)
+	assert.ErrorIs(s.T(), err, api.ErrOperationOnFunctionNotSupported)
 }
 
 // helpers

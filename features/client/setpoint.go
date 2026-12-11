@@ -71,7 +71,7 @@ func (s *Setpoint) WriteSetpointListData(
 	// the remote server has to advertise the write operation for this function
 	operation := s.featureRemote.Operations()[model.FunctionTypeSetpointListData]
 	if operation == nil || !operation.Write() {
-		return nil, api.ErrNotSupported
+		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
 	// use a partial write when the server supports it, otherwise merge the
