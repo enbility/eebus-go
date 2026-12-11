@@ -42,6 +42,21 @@ func (s *MaMDSFSuite) Test_Events() {
 	s.sut.HandleEvent(payload)
 }
 
+func (s *MaMDSFSuite) Test_operationModeRelationDataUpdate() {
+	payload := spineapi.EventPayload{
+		Ski:        remoteSki,
+		Device:     s.remoteDevice,
+		Entity:     s.dhwCircuitEntity,
+		EventType:  spineapi.EventTypeDataChange,
+		ChangeType: spineapi.ElementChangeUpdate,
+		Data:       util.Ptr(model.HvacSystemFunctionOperationModeRelationListDataType{}),
+	}
+
+	// the relations may complete the operation modes after the system function data
+	s.sut.HandleEvent(payload)
+	assert.True(s.T(), s.eventCalled)
+}
+
 func (s *MaMDSFSuite) Test_hvacOverrunDataUpdate() {
 	payload := spineapi.EventPayload{
 		Ski:    remoteSki,

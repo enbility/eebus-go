@@ -28,6 +28,13 @@ func (e *MDSF) HandleEvent(payload spineapi.EventPayload) {
 	case *model.HvacSystemFunctionDescriptionListDataType:
 		e.hvacSystemFunctionDescriptionDataUpdate(payload.Entity)
 
+	case *model.HvacSystemFunctionOperationModeRelationListDataType,
+		*model.HvacOperationModeDescriptionListDataType:
+		// OperationModes needs both, and they may arrive after the system function data
+		if e.EventCB != nil {
+			e.EventCB(payload.Ski, payload.Device, payload.Entity, DataUpdateOperationMode)
+		}
+
 	case *model.HvacSystemFunctionListDataType:
 		e.hvacSystemFunctionDataUpdate(payload)
 
