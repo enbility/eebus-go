@@ -35,6 +35,8 @@ func NewHvac(
 	return hvac, nil
 }
 
+var _ api.HvacClientInterface = (*Hvac)(nil)
+
 // request FunctionTypeHvacSystemFunctionDescriptionListData from a remote device
 func (h *Hvac) RequestHvacSystemFunctionDescriptions(
 	selector *model.HvacSystemFunctionDescriptionListDataSelectorsType,
@@ -103,7 +105,7 @@ func (h *Hvac) WriteHvacOverrunListData(
 	// the remote server has to advertise the write operation for this function
 	operation := h.featureRemote.Operations()[model.FunctionTypeHvacOverrunListData]
 	if operation == nil || !operation.Write() {
-		return nil, api.ErrNotSupported
+		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
 	// use a partial write when the server supports it, otherwise merge the
@@ -145,7 +147,7 @@ func (h *Hvac) WriteHvacSystemFunctionListData(
 	// the remote server has to advertise the write operation for this function
 	operation := h.featureRemote.Operations()[model.FunctionTypeHvacSystemFunctionListData]
 	if operation == nil || !operation.Write() {
-		return nil, api.ErrNotSupported
+		return nil, api.ErrOperationOnFunctionNotSupported
 	}
 
 	// use a partial write when the server supports it, otherwise merge the
