@@ -1,6 +1,8 @@
 package evsecc
 
 import (
+	"bytes"
+
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -45,6 +47,25 @@ func (s *CemEVSECCSuite) Test_Events() {
 
 	payload.Data = util.Ptr(model.NodeManagementUseCaseDataType{})
 	s.sut.HandleEvent(payload)
+}
+
+func (s *CemEVSECCSuite) Test_evseConnected_Subscribes() {
+	payload := spineapi.EventPayload{
+		Ski:        remoteSki,
+		Device:     s.remoteDevice,
+		Entity:     s.evseEntity,
+		EventType:  spineapi.EventTypeEntityChange,
+		ChangeType: spineapi.ElementChangeAdd,
+	}
+	s.sut.HandleEvent(payload)
+
+	var subscriptions int
+	for _, call := range s.writeHandler.Calls {
+		if msg, ok := call.Arguments.Get(0).([]byte); ok && bytes.Contains(msg, []byte("nodeManagementSubscriptionRequestCall")) {
+			subscriptions++
+		}
+	}
+	assert.Equal(s.T(), 2, subscriptions)
 }
 
 func (s *CemEVSECCSuite) Test_evseManufacturerDataUpdate() {

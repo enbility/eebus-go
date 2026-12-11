@@ -3,6 +3,7 @@ package evsecc
 import (
 	"github.com/enbility/eebus-go/features/client"
 	"github.com/enbility/eebus-go/usecases/internal"
+	"github.com/enbility/ship-go/logging"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 )
@@ -40,10 +41,22 @@ func (e *EVSECC) HandleEvent(payload spineapi.EventPayload) {
 // an EVSE was connected
 func (e *EVSECC) evseConnected(payload spineapi.EventPayload) {
 	if evseDeviceClassification, err := client.NewDeviceClassification(e.LocalEntity, payload.Entity); err == nil {
+		if !evseDeviceClassification.HasSubscription() {
+			if _, err := evseDeviceClassification.Subscribe(); err != nil {
+				logging.Log().Debug(err)
+			}
+		}
+
 		_, _ = evseDeviceClassification.RequestManufacturerDetails()
 	}
 
 	if evseDeviceDiagnosis, err := client.NewDeviceDiagnosis(e.LocalEntity, payload.Entity); err == nil {
+		if !evseDeviceDiagnosis.HasSubscription() {
+			if _, err := evseDeviceDiagnosis.Subscribe(); err != nil {
+				logging.Log().Debug(err)
+			}
+		}
+
 		_, _ = evseDeviceDiagnosis.RequestState()
 	}
 
