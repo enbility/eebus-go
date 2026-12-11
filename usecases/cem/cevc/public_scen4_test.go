@@ -1,6 +1,8 @@
 package cevc
 
 import (
+	"time"
+
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -77,6 +79,42 @@ func (s *CemCEVCSuite) Test_ChargePlanConstaints() {
 
 	_, err = s.sut.ChargePlanConstraints(s.evEntity)
 	assert.Nil(s.T(), err)
+
+	data = &model.TimeSeriesListDataType{
+		TimeSeriesData: []model.TimeSeriesDataType{
+			{
+				TimeSeriesId: util.Ptr(model.TimeSeriesIdType(1)),
+				TimePeriod: &model.TimePeriodType{
+					StartTime: model.NewAbsoluteOrRelativeTimeType("PT0S"),
+				},
+				TimeSeriesSlot: []model.TimeSeriesSlotType{
+					{
+						TimeSeriesSlotId: util.Ptr(model.TimeSeriesSlotIdType(0)),
+						TimePeriod: &model.TimePeriodType{
+							StartTime: model.NewAbsoluteOrRelativeTimeType("PT0S"),
+						},
+						MaxValue: model.NewScaledNumberType(4201),
+					},
+					{
+						TimeSeriesSlotId: util.Ptr(model.TimeSeriesSlotIdType(1)),
+						TimePeriod: &model.TimePeriodType{
+							StartTime: model.NewAbsoluteOrRelativeTimeType("PT1H"),
+						},
+						MaxValue: model.NewScaledNumberType(4201),
+					},
+				},
+			},
+		},
+	}
+
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeTimeSeriesListData, data, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	constraints, err := s.sut.ChargePlanConstraints(s.evEntity)
+	assert.Nil(s.T(), err)
+	assert.Len(s.T(), constraints, 2)
+	assert.InDelta(s.T(), time.Hour, constraints[0].Duration, float64(time.Second))
+	assert.Equal(s.T(), time.Duration(0), constraints[1].Duration)
 }
 
 func (s *CemCEVCSuite) Test_ChargePlan() {

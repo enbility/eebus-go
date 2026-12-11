@@ -37,7 +37,8 @@ func (e *CEVC) ChargePlanConstraints(entity spineapi.EntityRemoteInterface) ([]u
 	}
 
 	// get the values for all slots
-	for _, slot := range data[0].TimeSeriesSlot {
+	slots := data[0].TimeSeriesSlot
+	for index, slot := range slots {
 		newSlot := ucapi.DurationSlotValue{}
 
 		if slot.Duration != nil {
@@ -55,8 +56,15 @@ func (e *CEVC) ChargePlanConstraints(entity spineapi.EntityRemoteInterface) ([]u
 				if time, err := slot.TimePeriod.EndTime.GetTime(); err == nil {
 					slotEnd = time
 				}
+			} else if index+1 < len(slots) && slots[index+1].TimePeriod != nil && slots[index+1].TimePeriod.StartTime != nil {
+				// a slot without end time ends where the next slot starts
+				if time, err := slots[index+1].TimePeriod.StartTime.GetTime(); err == nil {
+					slotEnd = time
+				}
 			}
-			newSlot.Duration = slotEnd.Sub(slotStart)
+			if !slotStart.IsZero() && !slotEnd.IsZero() {
+				newSlot.Duration = slotEnd.Sub(slotStart)
+			}
 		}
 
 		if slot.MaxValue != nil {
