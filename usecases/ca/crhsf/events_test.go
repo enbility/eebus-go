@@ -57,6 +57,17 @@ func (s *CaCRHSFSuite) Test_hvacSystemFunctionDataUpdate() {
 	s.sut.hvacSystemFunctionDataUpdate(payload)
 	assert.False(s.T(), s.eventCalled)
 
+	s.addHvacData(nil)
+
+	// data of another system function on the same entity is ignored
+	payload.Data = util.Ptr(model.HvacSystemFunctionListDataType{
+		HvacSystemFunctionData: []model.HvacSystemFunctionDataType{
+			{SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(2))},
+		},
+	})
+	s.sut.hvacSystemFunctionDataUpdate(payload)
+	assert.False(s.T(), s.eventCalled)
+
 	payload.Data = util.Ptr(model.HvacSystemFunctionListDataType{
 		HvacSystemFunctionData: []model.HvacSystemFunctionDataType{
 			{
