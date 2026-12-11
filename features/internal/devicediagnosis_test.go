@@ -99,11 +99,13 @@ func (s *DeviceDiagnosisSuite) Test_IsHeartbeatWithinDuration() {
 	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 
-	result = s.localSut.IsHeartbeatWithinDuration(time.Second * 10)
-	assert.Equal(s.T(), false, result)
+	// the local heartbeat manager goroutine may overwrite the local data with a timestamped heartbeat at any time
 	result = s.remoteSut.IsHeartbeatWithinDuration(time.Second * 10)
 	assert.Equal(s.T(), false, result)
 
+	// copy, the stored data is read concurrently by the local heartbeat manager
+	dataCopy := *data
+	data = &dataCopy
 	data.Timestamp = model.NewAbsoluteOrRelativeTimeTypeFromTime(now)
 	_ = s.localFeature.UpdateData(model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
 	_, _ = s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceDiagnosisHeartbeatData, data, nil, nil)
