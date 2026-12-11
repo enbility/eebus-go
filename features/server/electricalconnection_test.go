@@ -151,6 +151,15 @@ func (s *ElectricalConnectionSuite) Test_GetOrAddIdForDescription() {
 	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1)
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
+
+	// an equal description built from new pointers must match as well
+	desc1Copy := model.ElectricalConnectionDescriptionDataType{
+		PowerSupplyType: util.Ptr(model.ElectricalConnectionVoltageTypeTypeDc),
+		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
+	}
+	eConnectionId, err = s.sut.GetOrAddIdForDescription(desc1Copy)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), model.ElectricalConnectionIdType(1), *eConnectionId)
 }
 
 func (s *ElectricalConnectionSuite) Test_ParameterDescription() {
