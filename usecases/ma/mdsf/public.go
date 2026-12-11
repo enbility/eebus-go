@@ -157,6 +157,7 @@ func (e *MDSF) overrunId(entity spineapi.EntityRemoteInterface) (model.HvacOverr
 		return 0, api.ErrDataNotAvailable
 	}
 
+	var overrunIds []model.HvacOverrunIdType
 	for _, description := range descriptions {
 		if description.OverrunId == nil {
 			continue
@@ -164,12 +165,17 @@ func (e *MDSF) overrunId(entity spineapi.EntityRemoteInterface) (model.HvacOverr
 
 		for _, affectedId := range description.AffectedSystemFunctionId {
 			if affectedId == systemFunctionId {
-				return *description.OverrunId, nil
+				overrunIds = append(overrunIds, *description.OverrunId)
+				break
 			}
 		}
 	}
 
-	return 0, api.ErrDataNotAvailable
+	if len(overrunIds) != 1 {
+		return 0, api.ErrDataNotAvailable
+	}
+
+	return overrunIds[0], nil
 }
 
 // return the id of the DHW system function of the DHW circuit
@@ -183,7 +189,8 @@ func (e *MDSF) systemFunctionId(entity spineapi.EntityRemoteInterface) (model.Hv
 		SystemFunctionType: util.Ptr(model.HvacSystemFunctionTypeTypeDhw),
 	}
 	descriptions, err := hvac.GetHvacSystemFunctionDescriptionsForFilter(descFilter)
-	if err != nil || len(descriptions) == 0 || descriptions[0].SystemFunctionId == nil {
+	// match the configuration use case: an ambiguous result is no data
+	if err != nil || len(descriptions) != 1 || descriptions[0].SystemFunctionId == nil {
 		return 0, api.ErrDataNotAvailable
 	}
 
