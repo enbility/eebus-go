@@ -36,14 +36,17 @@ type CemEVCCSuite struct {
 	evEntity         spineapi.EntityRemoteInterface
 
 	eventCalled bool
+	events      []api.EventType
 }
 
 func (s *CemEVCCSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
 	s.eventCalled = true
+	s.events = append(s.events, event)
 }
 
 func (s *CemEVCCSuite) BeforeTest(suiteName, testName string) {
 	s.eventCalled = false
+	s.events = nil
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
