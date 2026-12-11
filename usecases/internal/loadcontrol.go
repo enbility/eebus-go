@@ -199,7 +199,7 @@ func WriteLoadControlLimit(
 			}
 		}
 		if errCB := loadControl.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 
@@ -326,7 +326,7 @@ func WriteLoadControlPhaseLimits(
 		}
 
 		if errCB := loadControl.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 

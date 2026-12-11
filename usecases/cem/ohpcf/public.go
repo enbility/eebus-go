@@ -459,7 +459,7 @@ func (o *OHPCF) writeSmartEnergyManagementData(entity spineapi.EntityRemoteInter
 			}
 		}
 		if errCB := smartEnergyManagementPs.AddResponseCallback(*msgCounter, cb); errCB != nil {
-			logging.Log().Debug("Failed to add response callback for msgCounter %v: %v", msgCounter, errCB)
+			logging.Log().Debugf("Failed to add response callback for msgCounter %v: %v", *msgCounter, errCB)
 		}
 	}
 
