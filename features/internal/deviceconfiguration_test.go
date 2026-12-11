@@ -311,6 +311,25 @@ func (s *DeviceConfigurationSuite) Test_GetValueForKey() {
 	assert.Nil(s.T(), value)
 }
 
+func (s *DeviceConfigurationSuite) Test_GetValueForKey_DescriptionWithoutKeyId() {
+	keyName := model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit
+	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
+		DeviceConfigurationKeyValueDescriptionData: []model.DeviceConfigurationKeyValueDescriptionDataType{
+			{
+				KeyName:   util.Ptr(keyName),
+				ValueType: util.Ptr(model.DeviceConfigurationKeyValueTypeTypeScaledNumber),
+			},
+		},
+	}
+	_, fErr := s.remoteFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
+	assert.Nil(s.T(), fErr)
+	s.addData()
+
+	value, err := s.remoteSut.GetKeyValueDataForFilter(model.DeviceConfigurationKeyValueDescriptionDataType{KeyName: &keyName})
+	assert.NotNil(s.T(), err)
+	assert.Nil(s.T(), value)
+}
+
 func (s *DeviceConfigurationSuite) Test_GetData() {
 	filter := model.DeviceConfigurationKeyValueDescriptionDataType{}
 

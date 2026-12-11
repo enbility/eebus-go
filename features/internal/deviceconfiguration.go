@@ -114,6 +114,9 @@ func (d *DeviceConfigurationCommon) GetKeyValueDataForFilter(filter model.Device
 	}
 
 	description := descriptions[0]
+	if description.KeyId == nil {
+		return nil, api.ErrDataNotAvailable
+	}
 
 	data, err := featureDataCopyOfType[model.DeviceConfigurationKeyValueListDataType](d.featureLocal, d.featureRemote, function)
 	if err != nil || data == nil || data.DeviceConfigurationKeyValueData == nil {
