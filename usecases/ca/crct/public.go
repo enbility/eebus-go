@@ -1,6 +1,8 @@
 package crct
 
 import (
+	"slices"
+
 	"github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
@@ -185,9 +187,14 @@ func (e *CRCT) setpointIds(entity spineapi.EntityRemoteInterface) ([]model.Setpo
 		return nil, err
 	}
 
+	// a setpoint may be related to several operation modes, list it once
 	var ids []model.SetpointIdType
 	for _, relation := range relations {
-		ids = append(ids, relation.SetpointId...)
+		for _, id := range relation.SetpointId {
+			if !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
 	}
 
 	if len(ids) == 0 {
@@ -211,7 +218,7 @@ func (e *CRCT) setpointIdForMode(
 		OperationModeType: util.Ptr(model.HvacOperationModeTypeType(mode)),
 	}
 	modeDescriptions, err := hvac.GetHvacOperationModeDescriptionsForFilter(modeFilter)
-	if err != nil || len(modeDescriptions) == 0 || modeDescriptions[0].OperationModeId == nil {
+	if err != nil || len(modeDescriptions) == 0 {
 		return 0, api.ErrDataNotAvailable
 	}
 
@@ -220,11 +227,19 @@ func (e *CRCT) setpointIdForMode(
 		return 0, err
 	}
 
-	for _, relation := range relations {
-		if relation.OperationModeId != nil &&
-			*relation.OperationModeId == *modeDescriptions[0].OperationModeId &&
-			len(relation.SetpointId) == 1 {
-			return relation.SetpointId[0], nil
+	// the mode type may exist once per system function, so match every
+	// description id against the cooling relations, not just the first one
+	for _, description := range modeDescriptions {
+		if description.OperationModeId == nil {
+			continue
+		}
+
+		for _, relation := range relations {
+			if relation.OperationModeId != nil &&
+				*relation.OperationModeId == *description.OperationModeId &&
+				len(relation.SetpointId) == 1 {
+				return relation.SetpointId[0], nil
+			}
 		}
 	}
 

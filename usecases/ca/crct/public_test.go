@@ -109,6 +109,58 @@ func (s *CaCRCTSuite) Test_WriteSetpoint_AmbiguousSystemFunction() {
 	assert.NotNil(s.T(), err)
 }
 
+func (s *CaCRCTSuite) Test_WriteSetpoint_ModeOfOtherSystemFunction() {
+	s.addHvacData()
+
+	// an eco mode of another system function listed first must not hide the cooling eco mode
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	modeData := &model.HvacOperationModeDescriptionListDataType{
+		HvacOperationModeDescriptionData: []model.HvacOperationModeDescriptionDataType{
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(4)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeEco),
+			},
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(1)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeEco),
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacOperationModeDescriptionListData, modeData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err := s.sut.WriteSetpoint(s.hvacRoomEntity, ucapi.HvacOperationModeTypeEco, 19, nil)
+	assert.Nil(s.T(), err)
+}
+
+func (s *CaCRCTSuite) Test_Setpoints_SharedSetpoint() {
+	s.addHvacData()
+	s.addSetpointData()
+
+	// a setpoint used by two operation modes is listed once
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	relationData := &model.HvacSystemFunctionSetpointRelationListDataType{
+		HvacSystemFunctionSetpointRelationData: []model.HvacSystemFunctionSetpointRelationDataType{
+			{
+				SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(1)),
+				OperationModeId:  util.Ptr(model.HvacOperationModeIdType(1)),
+				SetpointId:       []model.SetpointIdType{1},
+			},
+			{
+				SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(1)),
+				OperationModeId:  util.Ptr(model.HvacOperationModeIdType(2)),
+				SetpointId:       []model.SetpointIdType{1},
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacSystemFunctionSetPointRelationListData, relationData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err := s.sut.Setpoints(s.hvacRoomEntity)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 1, len(data))
+}
+
 func (s *CaCRCTSuite) Test_WriteSetpoint_WriteNotAdvertised() {
 	s.addHvacData()
 
