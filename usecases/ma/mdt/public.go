@@ -17,7 +17,7 @@ import (
 //
 // possible errors:
 //   - ErrDataNotAvailable if no such value is (yet) available
-//   - ErrDataInvalid if the currently available data is invalid and should be ignored
+//   - ErrDataInvalid if the device reports the value state "error", the value should be ignored
 //   - ErrNotSupported if the requested unit is not a supported temperature unit
 //   - and others
 func (e *MDT) Temperature(entity spineapi.EntityRemoteInterface, unit model.UnitOfMeasurementType) (float64, error) {
@@ -40,8 +40,8 @@ func (e *MDT) Temperature(entity spineapi.EntityRemoteInterface, unit model.Unit
 		return 0, api.ErrDataNotAvailable
 	}
 
-	// if the value state is set and not normal, the value is not valid and should be ignored
-	if data[0].ValueState != nil && *data[0].ValueState != model.MeasurementValueStateTypeNormal {
+	// an "error" value must be ignored, an "outOfRange" value is still a reading beyond the announced range
+	if data[0].ValueState != nil && *data[0].ValueState == model.MeasurementValueStateTypeError {
 		return 0, api.ErrDataInvalid
 	}
 
