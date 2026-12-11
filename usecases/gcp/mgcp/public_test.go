@@ -39,6 +39,18 @@ func (s *GcpMpcgSuite) Test_PowerLimitationFactor() {
 	assert.Equal(s.T(), 0.5, data.Value.ScaledNumber.GetValue())
 }
 
+func (s *GcpMpcgSuite) Test_UpdateRejectsWholeBatch() {
+	err := s.sut.Update(
+		s.sut.UpdateDataPowerTotal(5.0, nil, nil),
+		s.sut.UpdateDataPowerLimitationFactor(0.1),
+		s.sut.UpdateDataPowerLimitationFactor(0.2),
+	)
+	assert.NotNil(s.T(), err)
+
+	_, err = s.sut.PowerTotal()
+	assert.NotNil(s.T(), err)
+}
+
 func (s *GcpMpcgSuite) Test_PowerTotal() {
 	err := s.sut.Update(
 		s.sut.UpdateDataPowerTotal(5.0, nil, nil),
