@@ -78,7 +78,7 @@ func (e *LPP) ProductionLimit(entity spineapi.EntityRemoteInterface) (
 //
 // parameters:
 //   - entity: the entity of the e.g. EVSE
-//   - limit: load limit data
+//   - limit: load limit data, Value in W has to be <= 0 (passive sign convention)
 //   - resultCB: callback function for handling the result response
 func (e *LPP) WriteProductionLimit(
 	entity spineapi.EntityRemoteInterface,
@@ -87,6 +87,10 @@ func (e *LPP) WriteProductionLimit(
 ) (*model.MsgCounterType, error) {
 	if !e.IsCompatibleEntityType(entity) {
 		return nil, api.ErrNoCompatibleEntity
+	}
+
+	if limit.Value > 0 {
+		return nil, errors.New("production limit has to be lower than or equal to zero")
 	}
 
 	filter := model.LoadControlLimitDescriptionDataType{

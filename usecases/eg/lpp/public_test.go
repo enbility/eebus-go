@@ -71,7 +71,7 @@ func (s *EgLPPSuite) Test_LoadControlLimit() {
 
 func (s *EgLPPSuite) Test_WriteLoadControlLimit() {
 	limit := ucapi.LoadLimit{
-		Value:    6000,
+		Value:    -6000,
 		IsActive: true,
 		Duration: 0,
 	}
@@ -120,6 +120,9 @@ func (s *EgLPPSuite) Test_WriteLoadControlLimit() {
 	limit.Duration = time.Duration(time.Hour * 2)
 	_, err = s.sut.WriteProductionLimit(s.monitoredEntity, limit, func(result model.ResultDataType, msgCounter model.MsgCounterType) {})
 	assert.Nil(s.T(), err)
+	limit.Value = 6000
+	_, err = s.sut.WriteProductionLimit(s.monitoredEntity, limit, nil)
+	assert.NotNil(s.T(), err)
 }
 
 func (s *EgLPPSuite) Test_FailsafeProductionActivePowerLimit() {
