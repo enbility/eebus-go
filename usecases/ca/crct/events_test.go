@@ -1,6 +1,8 @@
 package crct
 
 import (
+	"strings"
+
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
@@ -43,6 +45,18 @@ func (s *CaCRCTSuite) Test_Events() {
 
 	payload.Data = util.Ptr(model.NodeManagementUseCaseDataType{})
 	s.sut.HandleEvent(payload)
+}
+
+func (s *CaCRCTSuite) Test_hvacRoomConnected_BindsSetpoint() {
+	s.sut.hvacRoomConnected(s.hvacRoomEntity)
+
+	var bindings int
+	for _, msg := range s.sentMessages {
+		if strings.Contains(string(msg), "nodeManagementBindingRequestCall") {
+			bindings++
+		}
+	}
+	assert.Equal(s.T(), 1, bindings)
 }
 
 func (s *CaCRCTSuite) Test_Failures() {

@@ -35,7 +35,8 @@ type CaCRCTSuite struct {
 	mockRemoteEntity *spinemocks.EntityRemoteInterface
 	hvacRoomEntity   spineapi.EntityRemoteInterface
 
-	eventCalled bool
+	eventCalled  bool
+	sentMessages [][]byte
 }
 
 func (s *CaCRCTSuite) Event(ski string, device spineapi.DeviceRemoteInterface, entity spineapi.EntityRemoteInterface, event api.EventType) {
@@ -44,6 +45,7 @@ func (s *CaCRCTSuite) Event(ski string, device spineapi.DeviceRemoteInterface, e
 
 func (s *CaCRCTSuite) BeforeTest(suiteName, testName string) {
 	s.eventCalled = false
+	s.sentMessages = nil
 	cert, _ := cert.CreateCertificate("test", "test", "DE", "test")
 	configuration, _ := api.NewConfiguration(
 		"test", "test", "test", "test",
@@ -76,19 +78,21 @@ func (s *CaCRCTSuite) BeforeTest(suiteName, testName string) {
 	_ = s.sut.AddFeatures()
 	s.sut.AddUseCase()
 
-	s.remoteDevice, s.hvacRoomEntity = setupDevices(s.service, s.T())
+	s.remoteDevice, s.hvacRoomEntity = setupDevices(s.service, s.T(), &s.sentMessages)
 }
 
 const remoteSki string = "testremoteski"
 
 func setupDevices(
-	eebusService api.ServiceInterface, t *testing.T) (
+	eebusService api.ServiceInterface, t *testing.T, sentMessages *[][]byte) (
 	spineapi.DeviceRemoteInterface,
 	spineapi.EntityRemoteInterface) {
 	localDevice := eebusService.LocalDevice()
 
 	writeHandler := shipmocks.NewShipConnectionDataWriterInterface(t)
-	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Return().Maybe()
+	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Run(func(message []byte) {
+		*sentMessages = append(*sentMessages, message)
+	}).Return().Maybe()
 	sender := spine.NewSender(writeHandler)
 	remoteDevice := spine.NewDeviceRemote(localDevice, remoteSki, sender)
 

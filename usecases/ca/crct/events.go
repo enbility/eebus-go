@@ -73,6 +73,12 @@ func (e *CRCT) hvacRoomConnected(entity spineapi.EntityRemoteInterface) {
 			}
 		}
 
+		if !setpoint.HasBinding() {
+			if _, err := setpoint.Bind(); err != nil {
+				logging.Log().Error(err)
+			}
+		}
+
 		selector := &model.SetpointDescriptionListDataSelectorsType{
 			ScopeType: util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
 		}
