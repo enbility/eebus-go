@@ -224,6 +224,9 @@ type Setpoint struct {
 
 	// whether the setpoint may be changed by a client
 	IsChangeable bool
+
+	// the operation modes using this setpoint, none or several
+	OperationModes []HvacOperationModeType
 }
 
 // constraints for an HVAC temperature setpoint
