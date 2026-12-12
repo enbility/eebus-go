@@ -39,6 +39,10 @@ jobs:
       - name: Test
         run: go test -race -v -coverprofile=coverage_temp.out  -covermode=atomic ./...
 
+      - name: Test examples/remote
+        working-directory: examples/remote
+        run: go test -race ./...
+
       - name: Remove mocks and examples from coverage
         run: grep -v -e "/eebus-go/mocks/" -e "/eebus-go/usecases/mocks/" -e "/eebus-go/examples/" coverage_temp.out > coverage.out
 
