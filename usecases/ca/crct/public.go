@@ -46,8 +46,9 @@ func (e *CRCT) Setpoints(entity spineapi.EntityRemoteInterface) ([]ucapi.Setpoin
 		setpoint := ucapi.Setpoint{
 			Id: uint(id),
 			// if absent, the setpoint is active and changeable
-			IsActive:     data.IsSetpointActive == nil || *data.IsSetpointActive,
-			IsChangeable: data.IsSetpointChangeable == nil || *data.IsSetpointChangeable,
+			IsActive:       data.IsSetpointActive == nil || *data.IsSetpointActive,
+			IsChangeable:   data.IsSetpointChangeable == nil || *data.IsSetpointChangeable,
+			OperationModes: e.operationModesForSetpoint(entity, id),
 		}
 		if data.Value != nil {
 			setpoint.Value, _ = convertTemperature(data.Value.GetValue(), unit, model.UnitOfMeasurementTypedegC)
@@ -265,6 +266,41 @@ func (e *CRCT) setpointIdForMode(
 	}
 
 	return 0, api.ErrDataNotAvailable
+}
+
+// return the types of the operation modes related to the given setpoint
+func (e *CRCT) operationModesForSetpoint(
+	entity spineapi.EntityRemoteInterface,
+	id model.SetpointIdType,
+) []ucapi.HvacOperationModeType {
+	hvac, err := client.NewHvac(e.LocalEntity, entity)
+	if err != nil {
+		return nil
+	}
+
+	relations, err := e.setpointRelations(entity)
+	if err != nil {
+		return nil
+	}
+
+	var modes []ucapi.HvacOperationModeType
+	for _, relation := range relations {
+		if relation.OperationModeId == nil || !slices.Contains(relation.SetpointId, id) {
+			continue
+		}
+
+		filter := model.HvacOperationModeDescriptionDataType{
+			OperationModeId: relation.OperationModeId,
+		}
+		descs, err := hvac.GetHvacOperationModeDescriptionsForFilter(filter)
+		if err != nil || len(descs) == 0 || descs[0].OperationModeType == nil {
+			continue
+		}
+
+		modes = append(modes, ucapi.HvacOperationModeType(*descs[0].OperationModeType))
+	}
+
+	return modes
 }
 
 // return the setpoint relations of the cooling system function
