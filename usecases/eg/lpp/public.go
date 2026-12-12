@@ -135,6 +135,10 @@ func (e *LPP) WriteFailsafeProductionActivePowerLimit(entity spineapi.EntityRemo
 		return nil, api.ErrNoCompatibleEntity
 	}
 
+	if value < 0 {
+		return nil, errors.New("failsafe limit has to be greater than or equal to zero")
+	}
+
 	keyname := model.DeviceConfigurationKeyNameTypeFailsafeProductionActivePowerLimit
 
 	deviceConfiguration, err := client.NewDeviceConfiguration(e.LocalEntity, entity)

@@ -126,6 +126,10 @@ func (s *EgLPCSuite) Test_WriteLoadControlLimit() {
 	limit.Duration = time.Duration(time.Hour * 2)
 	_, err = s.sut.WriteConsumptionLimit(s.monitoredEntity, limit, func(result model.ResultDataType, msgCounter model.MsgCounterType) {})
 	assert.Nil(s.T(), err)
+
+	limit.Value = -1
+	_, err = s.sut.WriteConsumptionLimit(s.monitoredEntity, limit, nil)
+	assert.NotNil(s.T(), err)
 }
 
 func (s *EgLPCSuite) Test_FailsafeConsumptionActivePowerLimit() {
@@ -227,6 +231,9 @@ func (s *EgLPCSuite) Test_WriteFailsafeConsumptionActivePowerLimit() {
 
 	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000)
 	assert.Nil(s.T(), err)
+
+	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, -1)
+	assert.NotNil(s.T(), err)
 }
 
 func (s *EgLPCSuite) Test_FailsafeDurationMinimum() {

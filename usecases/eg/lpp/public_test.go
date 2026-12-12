@@ -221,6 +221,9 @@ func (s *EgLPPSuite) Test_WriteFailsafeProductionActivePowerLimit() {
 
 	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000)
 	assert.Nil(s.T(), err)
+
+	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, -1)
+	assert.NotNil(s.T(), err)
 }
 
 func (s *EgLPPSuite) Test_FailsafeDurationMinimum() {
