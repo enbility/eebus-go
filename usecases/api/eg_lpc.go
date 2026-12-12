@@ -57,7 +57,8 @@ type EgLPCInterface interface {
 	// parameters:
 	//   - entity: the entity of the e.g. EVSE
 	//   - value: the new limit in W
-	WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64) (*model.MsgCounterType, error)
+	//   - resultCB: callback function for handling the result response
+	WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)
 
 	// return minimum time the Controllable System remains in "failsafe state" unless conditions
 	// specified in this Use Case permit leaving the "failsafe state"
@@ -72,7 +73,8 @@ type EgLPCInterface interface {
 	// parameters:
 	//   - entity: the entity of the e.g. EVSE
 	//   - duration: the duration, between 2h and 24h
-	WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error)
+	//   - resultCB: callback function for handling the result response
+	WriteFailsafeDurationMinimum(entity spineapi.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)
 
 	// Scenario 3
 
