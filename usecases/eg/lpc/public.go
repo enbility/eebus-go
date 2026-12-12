@@ -89,6 +89,10 @@ func (e *LPC) WriteConsumptionLimit(
 		return nil, api.ErrNoCompatibleEntity
 	}
 
+	if limit.Value < 0 {
+		return nil, errors.New("consumption limit has to be greater than or equal to zero")
+	}
+
 	filter := model.LoadControlLimitDescriptionDataType{
 		LimitType:      util.Ptr(model.LoadControlLimitTypeTypeSignDependentAbsValueLimit),
 		LimitDirection: util.Ptr(model.EnergyDirectionTypeConsume),
@@ -134,6 +138,10 @@ func (e *LPC) FailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteIn
 func (e *LPC) WriteFailsafeConsumptionActivePowerLimit(entity spineapi.EntityRemoteInterface, value float64) (*model.MsgCounterType, error) {
 	if !e.IsCompatibleEntityType(entity) {
 		return nil, api.ErrNoCompatibleEntity
+	}
+
+	if value < 0 {
+		return nil, errors.New("failsafe limit has to be greater than or equal to zero")
 	}
 
 	keyname := model.DeviceConfigurationKeyNameTypeFailsafeConsumptionActivePowerLimit
