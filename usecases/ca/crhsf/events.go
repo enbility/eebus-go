@@ -49,6 +49,12 @@ func (e *CRHSF) hvacRoomConnected(entity spineapi.EntityRemoteInterface) {
 			}
 		}
 
+		if !hvac.HasBinding() {
+			if _, err := hvac.Bind(); err != nil {
+				logging.Log().Error(err)
+			}
+		}
+
 		if _, err := hvac.RequestHvacSystemFunctionDescriptions(nil, nil); err != nil {
 			logging.Log().Error(err)
 		}
