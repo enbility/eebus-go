@@ -78,7 +78,7 @@ func (s *MaMRTSuite) Test_Temperature() {
 	assert.Nil(s.T(), err)
 	assert.Equal(s.T(), 20.0, data)
 
-	// value state not normal means the value must be ignored
+	// value state error means the value must be ignored
 	invalidData := &model.MeasurementListDataType{
 		MeasurementData: []model.MeasurementDataType{
 			{
@@ -95,6 +95,15 @@ func (s *MaMRTSuite) Test_Temperature() {
 	data, err = s.sut.Temperature(s.monitoredEntity, model.UnitOfMeasurementTypedegC)
 	assert.NotNil(s.T(), err)
 	assert.Equal(s.T(), 0.0, data)
+
+	// an out of range value is still returned
+	invalidData.MeasurementData[0].ValueState = util.Ptr(model.MeasurementValueStateTypeOutofrange)
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeMeasurementListData, invalidData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	data, err = s.sut.Temperature(s.monitoredEntity, model.UnitOfMeasurementTypedegF)
+	assert.Nil(s.T(), err)
+	assert.Equal(s.T(), 20.0, data)
 }
 
 func (s *MaMRTSuite) Test_convertTemperature() {
