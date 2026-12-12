@@ -51,4 +51,23 @@ type CaCRCTInterface interface {
 		degC float64,
 		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
 	) (*model.MsgCounterType, error)
+
+	// write the room cooling temperature setpoint by setpoint id, e.g. for a setpoint only used by the auto mode
+	//
+	// parameters:
+	//   - entity: the entity of the HVAC room
+	//   - id: the setpoint id as returned by Setpoints
+	//   - degC: the temperature setpoint in degree Celsius, converted to the unit announced by the HVAC room
+	//
+	// possible errors:
+	//   - ErrNotSupported if the setpoint is not changeable
+	//   - ErrDataNotAvailable if the setpoint is not related to the cooling system function or the required data is not (yet) available
+	//   - ErrDataInvalid if the value is outside the announced setpoint range
+	//   - and others
+	WriteSetpointForId(
+		entity spineapi.EntityRemoteInterface,
+		id uint,
+		degC float64,
+		resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+	) (*model.MsgCounterType, error)
 }

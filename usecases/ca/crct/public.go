@@ -147,6 +147,40 @@ func (e *CRCT) WriteSetpoint(
 		return nil, err
 	}
 
+	return e.writeSetpoint(entity, setpointId, degC, resultCB)
+}
+
+// write the room cooling temperature setpoint in degree Celsius by setpoint id,
+// e.g. for a setpoint only used by the auto mode
+func (e *CRCT) WriteSetpointForId(
+	entity spineapi.EntityRemoteInterface,
+	id uint,
+	degC float64,
+	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+) (*model.MsgCounterType, error) {
+	if !e.IsCompatibleEntityType(entity) {
+		return nil, api.ErrNoCompatibleEntity
+	}
+
+	setpointIds, err := e.setpointIds(entity)
+	if err != nil {
+		return nil, err
+	}
+
+	setpointId := model.SetpointIdType(id)
+	if !slices.Contains(setpointIds, setpointId) {
+		return nil, api.ErrDataNotAvailable
+	}
+
+	return e.writeSetpoint(entity, setpointId, degC, resultCB)
+}
+
+func (e *CRCT) writeSetpoint(
+	entity spineapi.EntityRemoteInterface,
+	setpointId model.SetpointIdType,
+	degC float64,
+	resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType),
+) (*model.MsgCounterType, error) {
 	sp, err := client.NewSetpoint(e.LocalEntity, entity)
 	if err != nil {
 		return nil, err
