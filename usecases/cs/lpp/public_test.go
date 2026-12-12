@@ -83,6 +83,9 @@ func (s *CsLPPSuite) Test_Failsafe() {
 	assert.Equal(s.T(), true, changeable)
 	assert.Nil(s.T(), err)
 
+	err = s.sut.SetFailsafeProductionActivePowerLimit(-10, false)
+	assert.NotNil(s.T(), err)
+
 	err = s.sut.SetFailsafeProductionActivePowerLimit(10, false)
 	assert.Nil(s.T(), err)
 

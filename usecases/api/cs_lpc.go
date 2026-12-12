@@ -52,7 +52,7 @@ type CsLPCInterface interface {
 	// Controllable System. This limit becomes activated in "init" state or "failsafe state".
 	//
 	// parameters:
-	//   - value: the power limit in W
+	//   - value: the power limit in W, has to be >= 0
 	//   - changeable: boolean if the client service can change the limit
 	SetFailsafeConsumptionActivePowerLimit(value float64, changeable bool) (resultErr error)
 

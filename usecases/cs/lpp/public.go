@@ -192,6 +192,11 @@ func (e *LPP) FailsafeProductionActivePowerLimit() (limit float64, isChangeable 
 // set Failsafe limit for the produced active (real) power of the
 // Controllable System. This limit becomes activated in "init" state or "failsafe state".
 func (e *LPP) SetFailsafeProductionActivePowerLimit(value float64, changeable bool) error {
+	// LPP-010: failsafe limit is always >= 0
+	if value < 0 {
+		return errors.New("failsafe limit has to be greater than or equal to zero")
+	}
+
 	keyName := model.DeviceConfigurationKeyNameTypeFailsafeProductionActivePowerLimit
 	keyValue := model.DeviceConfigurationKeyValueValueType{
 		ScaledNumber: model.NewScaledNumberType(value),
