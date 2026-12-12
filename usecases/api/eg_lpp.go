@@ -32,7 +32,7 @@ type EgLPPInterface interface {
 	//
 	// parameters:
 	//   - entity: the entity of the e.g. EVSE
-	//   - limit: load limit data
+	//   - limit: load limit data, Value in W has to be <= 0 (passive sign convention)
 	//   - resultCB: callback function for handling the result response
 	WriteProductionLimit(
 		entity spineapi.EntityRemoteInterface,
