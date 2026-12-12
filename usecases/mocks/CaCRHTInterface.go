@@ -599,3 +599,83 @@ func (_c *CaCRHTInterface_WriteSetpoint_Call) RunAndReturn(run func(entity api.E
 	_c.Call.Return(run)
 	return _c
 }
+
+// WriteSetpointForId provides a mock function for the type CaCRHTInterface
+func (_mock *CaCRHTInterface) WriteSetpointForId(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	ret := _mock.Called(entity, id, degC, resultCB)
+
+	if len(ret) == 0 {
+		panic("no return value specified for WriteSetpointForId")
+	}
+
+	var r0 *model.MsgCounterType
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
+		return returnFunc(entity, id, degC, resultCB)
+	}
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
+		r0 = returnFunc(entity, id, degC, resultCB)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*model.MsgCounterType)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, uint, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
+		r1 = returnFunc(entity, id, degC, resultCB)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// CaCRHTInterface_WriteSetpointForId_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'WriteSetpointForId'
+type CaCRHTInterface_WriteSetpointForId_Call struct {
+	*mock.Call
+}
+
+// WriteSetpointForId is a helper method to define mock.On call
+//   - entity api.EntityRemoteInterface
+//   - id uint
+//   - degC float64
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
+func (_e *CaCRHTInterface_Expecter) WriteSetpointForId(entity interface{}, id interface{}, degC interface{}, resultCB interface{}) *CaCRHTInterface_WriteSetpointForId_Call {
+	return &CaCRHTInterface_WriteSetpointForId_Call{Call: _e.mock.On("WriteSetpointForId", entity, id, degC, resultCB)}
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) Run(run func(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *CaCRHTInterface_WriteSetpointForId_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 api.EntityRemoteInterface
+		if args[0] != nil {
+			arg0 = args[0].(api.EntityRemoteInterface)
+		}
+		var arg1 uint
+		if args[1] != nil {
+			arg1 = args[1].(uint)
+		}
+		var arg2 float64
+		if args[2] != nil {
+			arg2 = args[2].(float64)
+		}
+		var arg3 func(result model.ResultDataType, msgCounter model.MsgCounterType)
+		if args[3] != nil {
+			arg3 = args[3].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) Return(msgCounterType *model.MsgCounterType, err error) *CaCRHTInterface_WriteSetpointForId_Call {
+	_c.Call.Return(msgCounterType, err)
+	return _c
+}
+
+func (_c *CaCRHTInterface_WriteSetpointForId_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, id uint, degC float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *CaCRHTInterface_WriteSetpointForId_Call {
+	_c.Call.Return(run)
+	return _c
+}

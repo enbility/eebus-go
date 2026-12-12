@@ -238,6 +238,49 @@ func (s *CaCRHTSuite) Test_Setpoints_SharedSetpoint() {
 	assert.Equal(s.T(), []ucapi.HvacOperationModeType{ucapi.HvacOperationModeTypeEco, ucapi.HvacOperationModeTypeOn}, data[0].OperationModes)
 }
 
+func (s *CaCRHTSuite) Test_WriteSetpointForId_AutoOnly() {
+	_, err := s.sut.WriteSetpointForId(s.mockRemoteEntity, 1, 19, nil)
+	assert.NotNil(s.T(), err)
+
+	s.addHvacData()
+
+	// a room with auto and off, where setpoint 1 is only used by auto
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.hvacRoomEntity, model.FeatureTypeTypeHvac, model.RoleTypeServer)
+	modeData := &model.HvacOperationModeDescriptionListDataType{
+		HvacOperationModeDescriptionData: []model.HvacOperationModeDescriptionDataType{
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(3)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeOff),
+			},
+			{
+				OperationModeId:   util.Ptr(model.HvacOperationModeIdType(4)),
+				OperationModeType: util.Ptr(model.HvacOperationModeTypeTypeAuto),
+			},
+		},
+	}
+	_, fErr := rFeature.UpdateData(true, model.FunctionTypeHvacOperationModeDescriptionListData, modeData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	relationData := &model.HvacSystemFunctionSetpointRelationListDataType{
+		HvacSystemFunctionSetpointRelationData: []model.HvacSystemFunctionSetpointRelationDataType{
+			{
+				SystemFunctionId: util.Ptr(model.HvacSystemFunctionIdType(1)),
+				OperationModeId:  util.Ptr(model.HvacOperationModeIdType(4)),
+				SetpointId:       []model.SetpointIdType{1},
+			},
+		},
+	}
+	_, fErr = rFeature.UpdateData(true, model.FunctionTypeHvacSystemFunctionSetPointRelationListData, relationData, nil, nil)
+	assert.Nil(s.T(), fErr)
+
+	_, err = s.sut.WriteSetpointForId(s.hvacRoomEntity, 1, 19, nil)
+	assert.Nil(s.T(), err)
+
+	// setpoint 2 is not related to the system function
+	_, err = s.sut.WriteSetpointForId(s.hvacRoomEntity, 2, 19, nil)
+	assert.ErrorIs(s.T(), err, api.ErrDataNotAvailable)
+}
+
 // helpers
 
 func (s *CaCRHTSuite) addHvacData() {
