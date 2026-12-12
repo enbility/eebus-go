@@ -129,6 +129,65 @@ type ElectricalConnectionCommonInterface interface {
 	) ([]model.ElectricalConnectionCharacteristicDataType, error)
 }
 
+// Common interface for HvacClientInterface and a future HvacServerInterface
+type HvacCommonInterface interface {
+	// check if spine.EventPayload Data contains system function data for a given filter; data type will be checked for model.HvacSystemFunctionListDataType
+	CheckEventPayloadDataForFilter(payloadData any, filter model.HvacSystemFunctionDataType) bool
+
+	// Get the system function descriptions for a given filter; returns an error if no data is available
+	GetHvacSystemFunctionDescriptionsForFilter(
+		filter model.HvacSystemFunctionDescriptionDataType,
+	) ([]model.HvacSystemFunctionDescriptionDataType, error)
+
+	// Get the system function description for a given id; returns an error if no matching description is found
+	GetHvacSystemFunctionDescriptionForId(
+		id model.HvacSystemFunctionIdType,
+	) (*model.HvacSystemFunctionDescriptionDataType, error)
+
+	// Get the system function data for a given filter; returns an error if no data is available
+	GetHvacSystemFunctionsForFilter(
+		filter model.HvacSystemFunctionDataType,
+	) ([]model.HvacSystemFunctionDataType, error)
+
+	// Get the system function data for a given id; returns an error if no matching data is found
+	GetHvacSystemFunctionForId(
+		id model.HvacSystemFunctionIdType,
+	) (*model.HvacSystemFunctionDataType, error)
+
+	// Get the operation mode descriptions for a given filter; returns an error if no data is available
+	GetHvacOperationModeDescriptionsForFilter(
+		filter model.HvacOperationModeDescriptionDataType,
+	) ([]model.HvacOperationModeDescriptionDataType, error)
+
+	// Get the operation mode description for a given id; returns an error if no matching description is found
+	GetHvacOperationModeDescriptionForId(
+		id model.HvacOperationModeIdType,
+	) (*model.HvacOperationModeDescriptionDataType, error)
+
+	// Get the system function operation mode relations for a given filter; returns an error if no data is available
+	GetHvacSystemFunctionOperationModeRelationsForFilter(
+		filter model.HvacSystemFunctionOperationModeRelationDataType,
+	) ([]model.HvacSystemFunctionOperationModeRelationDataType, error)
+
+	// Get the system function setpoint relations for a given filter; returns an error if no data is available
+	GetHvacSystemFunctionSetpointRelationsForFilter(
+		filter model.HvacSystemFunctionSetpointRelationDataType,
+	) ([]model.HvacSystemFunctionSetpointRelationDataType, error)
+
+	// Get the overrun descriptions for a given filter; returns an error if no data is available
+	GetHvacOverrunDescriptionsForFilter(
+		filter model.HvacOverrunDescriptionDataType,
+	) ([]model.HvacOverrunDescriptionDataType, error)
+
+	// Get the overrun data for a given filter; returns an error if no data is available
+	GetHvacOverrunDataForFilter(
+		filter model.HvacOverrunDataType,
+	) ([]model.HvacOverrunDataType, error)
+
+	// Get the overrun data for a given id; returns an error if no matching data is found
+	GetHvacOverrunForId(id model.HvacOverrunIdType) (*model.HvacOverrunDataType, error)
+}
+
 // Common interface for LoadControlClientInterface and LoadControlServerInterface
 type LoadControlCommonInterface interface {
 	// check if spine.EventPayload Data contains data for a given filter
@@ -223,6 +282,34 @@ type IncentiveTableCommonInterface interface {
 
 	// return current data for Time Series
 	GetData() ([]model.IncentiveTableType, error)
+}
+
+// Common interface for SetpointClientInterface and a future SetpointServerInterface
+type SetpointCommonInterface interface {
+	// check if spine.EventPayload Data contains setpoint data for a given filter
+	CheckEventPayloadDataForFilter(payloadData any, filter model.SetpointDataType) bool
+
+	// Get the setpoint descriptions for a given filter; returns an error if no data is available
+	GetSetpointDescriptionsForFilter(
+		filter model.SetpointDescriptionDataType,
+	) ([]model.SetpointDescriptionDataType, error)
+
+	// Get the setpoint description for a given id; returns an error if no matching description is found
+	GetSetpointDescriptionForId(id model.SetpointIdType) (*model.SetpointDescriptionDataType, error)
+
+	// Get the setpoint data for a given filter; returns an error if no data is available
+	GetSetpointDataForFilter(filter model.SetpointDataType) ([]model.SetpointDataType, error)
+
+	// Get the setpoint data for a given id; returns an error if no matching data is found
+	GetSetpointForId(id model.SetpointIdType) (*model.SetpointDataType, error)
+
+	// Get the setpoint constraints for a given filter; returns an error if no data is available
+	GetSetpointConstraintsForFilter(
+		filter model.SetpointConstraintsDataType,
+	) ([]model.SetpointConstraintsDataType, error)
+
+	// Get the setpoint constraints for a given id; returns an error if no matching constraints are found
+	GetSetpointConstraintsForId(id model.SetpointIdType) (*model.SetpointConstraintsDataType, error)
 }
 
 // Common interface for SmartEnergyManagementPsClientInterface and SmartEnergyManagementPsServerInterface

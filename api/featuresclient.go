@@ -61,6 +61,58 @@ type ElectricalConnectionClientInterface interface {
 	) (*model.MsgCounterType, error)
 }
 
+type HvacClientInterface interface {
+	// request FunctionTypeHvacSystemFunctionDescriptionListData from a remote device
+	RequestHvacSystemFunctionDescriptions(
+		selector *model.HvacSystemFunctionDescriptionListDataSelectorsType,
+		elements *model.HvacSystemFunctionDescriptionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacSystemFunctionListData from a remote device
+	RequestHvacSystemFunctions(
+		selector *model.HvacSystemFunctionListDataSelectorsType,
+		elements *model.HvacSystemFunctionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacOperationModeDescriptionListData from a remote device
+	RequestHvacOperationModeDescriptions(
+		selector *model.HvacOperationModeDescriptionListDataSelectorsType,
+		elements *model.HvacOperationModeDescriptionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacSystemFunctionOperationModeRelationListData from a remote device
+	RequestHvacSystemFunctionOperationModeRelations(
+		selector *model.HvacSystemFunctionOperationModeRelationListDataSelectorsType,
+		elements *model.HvacSystemFunctionOperationModeRelationDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacSystemFunctionSetPointRelationListData from a remote device
+	RequestHvacSystemFunctionSetpointRelations(
+		selector *model.HvacSystemFunctionSetpointRelationListDataSelectorsType,
+		elements *model.HvacSystemFunctionSetpointRelationDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacOverrunDescriptionListData from a remote device
+	RequestHvacOverrunDescriptions(
+		selector *model.HvacOverrunDescriptionListDataSelectorsType,
+		elements *model.HvacOverrunDescriptionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeHvacOverrunListData from a remote device
+	RequestHvacOverruns(
+		selector *model.HvacOverrunListDataSelectorsType,
+		elements *model.HvacOverrunDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// write HVAC overrun data
+	// returns an error if this failed
+	WriteHvacOverrunListData(data []model.HvacOverrunDataType) (*model.MsgCounterType, error)
+
+	// write HVAC system function data
+	// returns an error if this failed
+	WriteHvacSystemFunctionListData(data []model.HvacSystemFunctionDataType) (*model.MsgCounterType, error)
+}
+
 type IdentificationClientInterface interface {
 	// request FunctionTypeIdentificationListData from a remote entity
 	RequestValues() (*model.MsgCounterType, error)
@@ -131,6 +183,30 @@ type MeasurementClientInterface interface {
 		selector *model.MeasurementListDataSelectorsType,
 		elements *model.MeasurementDataElementsType,
 	) (*model.MsgCounterType, error)
+}
+
+type SetpointClientInterface interface {
+	// request FunctionTypeSetpointDescriptionListData from a remote device
+	RequestSetpointDescriptions(
+		selector *model.SetpointDescriptionListDataSelectorsType,
+		elements *model.SetpointDescriptionDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeSetpointConstraintsListData from a remote device
+	RequestSetpointConstraints(
+		selector *model.SetpointConstraintsListDataSelectorsType,
+		elements *model.SetpointConstraintsDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// request FunctionTypeSetpointListData from a remote device
+	RequestSetpoints(
+		selector *model.SetpointListDataSelectorsType,
+		elements *model.SetpointDataElementsType,
+	) (*model.MsgCounterType, error)
+
+	// write setpoint data
+	// returns an error if this failed
+	WriteSetpointListData(data []model.SetpointDataType) (*model.MsgCounterType, error)
 }
 
 type SmartEnergyManagementPsClientInterface interface {
