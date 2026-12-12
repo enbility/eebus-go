@@ -303,11 +303,16 @@ func (m *MGCP) configureMonitorPower(
 		ScopeType:       util.Ptr(model.ScopeTypeTypeACPowerTotal),
 	})
 
+	phases := model.ElectricalConnectionPhaseNameTypeAbc
+	if m.powerConfig.ConnectedPhases != "" {
+		phases = m.powerConfig.ConnectedPhases
+	}
+
 	parameterDescription := electricalConnection.AddParameterDescription(model.ElectricalConnectionParameterDescriptionDataType{
 		ElectricalConnectionId:  electricalConnectionId,
 		MeasurementId:           m.acPowerTotal,
 		VoltageType:             util.Ptr(model.ElectricalConnectionVoltageTypeTypeAc),
-		AcMeasuredPhases:        util.Ptr(model.ElectricalConnectionPhaseNameTypeAbc),
+		AcMeasuredPhases:        util.Ptr(phases),
 		AcMeasuredInReferenceTo: util.Ptr(model.ElectricalConnectionPhaseNameTypeNeutral),
 		AcMeasurementType:       util.Ptr(model.ElectricalConnectionAcMeasurementTypeTypeReal),
 		AcMeasurementVariant:    util.Ptr(model.ElectricalConnectionMeasurandVariantTypeRms),

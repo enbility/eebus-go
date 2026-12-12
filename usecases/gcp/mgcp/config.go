@@ -10,6 +10,8 @@ type MonitorPvFeedInPowerLimitationFactorConfig struct {
 // MonitorPowerConfig is the configuration for the power monitoring use case in the MGCP
 // This config is required by the MGCP use case and must be used in NewMGCP
 type MonitorPowerConfig struct {
+	ConnectedPhases model.ElectricalConnectionPhaseNameType // The phases connected to the grid connection point (optional, defaults to "abc")
+
 	ValueSource      *model.MeasurementValueSourceType     // The source of the values from the acPowerTotal (not optional)
 	ValueConstraints *model.MeasurementConstraintsDataType // The constraints for the acPowerTotal (optional, can be nil)
 }

@@ -400,6 +400,46 @@ func (s *MgcpUsecaseSuite) Test_configureMonitorPowerError() {
 	assert.NotNil(s.T(), err)
 }
 
+func (s *MgcpUsecaseSuite) Test_configureMonitorPowerConnectedPhases() {
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
+
+	mgcp, err := NewMGCP(
+		localEntity,
+		s.Event,
+		nil,
+		&MonitorPowerConfig{ValueSource: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue)},
+		&MonitorEnergyConfig{
+			ValueSourceProduction:  util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+			ValueSourceConsumption: util.Ptr(model.MeasurementValueSourceTypeMeasuredValue),
+		},
+		nil,
+		nil,
+		nil,
+	)
+	assert.Nil(s.T(), err)
+
+	electricalConnectionId := model.ElectricalConnectionIdType(0)
+	constraints := make([]model.MeasurementConstraintsDataType, 0)
+
+	for _, tc := range []struct {
+		configured, expected model.ElectricalConnectionPhaseNameType
+	}{
+		{"", model.ElectricalConnectionPhaseNameTypeAbc},
+		{model.ElectricalConnectionPhaseNameTypeA, model.ElectricalConnectionPhaseNameTypeA},
+	} {
+		measurements := mocks.NewMeasurementServerInterface(s.T())
+		electricalConnection := mocks.NewElectricalConnectionServerInterface(s.T())
+		measurements.EXPECT().AddDescription(mock.Anything).Return(util.Ptr(model.MeasurementIdType(0)))
+		electricalConnection.EXPECT().AddParameterDescription(mock.MatchedBy(func(d model.ElectricalConnectionParameterDescriptionDataType) bool {
+			return d.AcMeasuredPhases != nil && *d.AcMeasuredPhases == tc.expected
+		})).Return(util.Ptr(model.ElectricalConnectionParameterIdType(0)))
+
+		mgcp.powerConfig.ConnectedPhases = tc.configured
+		err = mgcp.configureMonitorPower(measurements, electricalConnection, &electricalConnectionId, &constraints)
+		assert.Nil(s.T(), err)
+	}
+}
+
 func (s *MgcpUsecaseSuite) Test_configureGridFeedInError() {
 	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeGridGuard)
 
