@@ -38,6 +38,8 @@ type InternalSuite struct {
 	mockRemoteEntity *spinemocks.EntityRemoteInterface
 	evseEntity       spineapi.EntityRemoteInterface
 	monitoredEntity  spineapi.EntityRemoteInterface
+
+	sentMessages [][]byte
 }
 
 func (s *InternalSuite) Event(ski string, entity spineapi.EntityRemoteInterface, event api.EventType) {
@@ -71,7 +73,8 @@ func (s *InternalSuite) BeforeTest(suiteName, testName string) {
 
 	var entities []spineapi.EntityRemoteInterface
 
-	s.localEntity, s.remoteDevice, entities = setupDevices(s.service, s.T())
+	s.sentMessages = nil
+	s.localEntity, s.remoteDevice, entities = setupDevices(s.service, s.T(), &s.sentMessages)
 	s.evseEntity = entities[0]
 	s.monitoredEntity = entities[1]
 }
@@ -79,7 +82,7 @@ func (s *InternalSuite) BeforeTest(suiteName, testName string) {
 const remoteSki string = "testremoteski"
 
 func setupDevices(
-	eebusService api.ServiceInterface, t *testing.T) (
+	eebusService api.ServiceInterface, t *testing.T, sentMessages *[][]byte) (
 	spineapi.EntityLocalInterface,
 	spineapi.DeviceRemoteInterface,
 	[]spineapi.EntityRemoteInterface) {
@@ -115,7 +118,9 @@ func setupDevices(
 	localEntity.AddFeature(f)
 
 	writeHandler := shipmocks.NewShipConnectionDataWriterInterface(t)
-	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Return().Maybe()
+	writeHandler.EXPECT().WriteShipMessageWithPayload(mock.Anything).Run(func(message []byte) {
+		*sentMessages = append(*sentMessages, message)
+	}).Return().Maybe()
 	sender := spine.NewSender(writeHandler)
 	remoteDevice := spine.NewDeviceRemote(localDevice, remoteSki, sender)
 

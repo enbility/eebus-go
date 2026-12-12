@@ -893,6 +893,52 @@ func (s *InternalSuite) Test_WriteLoadControlLimit() {
 	assert.NotNil(s.T(), msgCounter)
 }
 
+func (s *InternalSuite) Test_WriteLoadControlLimit_DeletesStaleEndTime() {
+	descData := &model.LoadControlLimitDescriptionListDataType{
+		LoadControlLimitDescriptionData: []model.LoadControlLimitDescriptionDataType{
+			{
+				LimitId:        util.Ptr(model.LoadControlLimitIdType(1)),
+				LimitCategory:  util.Ptr(model.LoadControlCategoryTypeObligation),
+				LimitType:      util.Ptr(model.LoadControlLimitTypeTypeSignDependentAbsValueLimit),
+				ScopeType:      util.Ptr(model.ScopeTypeTypeActivePowerLimit),
+				LimitDirection: util.Ptr(model.EnergyDirectionTypeConsume),
+			},
+		},
+	}
+	lc := s.monitoredEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
+	_, _ = lc.UpdateData(true, model.FunctionTypeLoadControlLimitDescriptionListData, descData, nil, nil)
+
+	data := &model.LoadControlLimitListDataType{
+		LoadControlLimitData: []model.LoadControlLimitDataType{
+			{
+				LimitId:           util.Ptr(model.LoadControlLimitIdType(1)),
+				IsLimitChangeable: util.Ptr(true),
+				IsLimitActive:     util.Ptr(true),
+				Value:             model.NewScaledNumberType(4200),
+				TimePeriod: &model.TimePeriodType{
+					EndTime: model.NewAbsoluteOrRelativeTimeTypeFromDuration(time.Hour * 2),
+				},
+			},
+		},
+	}
+	_, _ = lc.UpdateData(true, model.FunctionTypeLoadControlLimitListData, data, nil, nil)
+
+	filter := model.LoadControlLimitDescriptionDataType{
+		LimitType:      util.Ptr(model.LoadControlLimitTypeTypeSignDependentAbsValueLimit),
+		LimitCategory:  util.Ptr(model.LoadControlCategoryTypeObligation),
+		LimitDirection: util.Ptr(model.EnergyDirectionTypeConsume),
+		ScopeType:      util.Ptr(model.ScopeTypeTypeActivePowerLimit),
+	}
+	loadLimit := ucapi.LoadLimit{IsActive: true, Value: 4200}
+
+	msgCounter, err := WriteLoadControlLimit(s.localEntity, s.monitoredEntity, filter, loadLimit, nil)
+	assert.Nil(s.T(), err)
+	assert.NotNil(s.T(), msgCounter)
+
+	sent := string(s.sentMessages[len(s.sentMessages)-1])
+	assert.NotContains(s.T(), sent, `"timePeriod"`)
+}
+
 func (s *InternalSuite) Test_WriteLoadControlLimits() {
 	loadLimits := []ucapi.LoadLimitsPhase{}
 

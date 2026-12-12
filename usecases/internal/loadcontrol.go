@@ -178,7 +178,8 @@ func WriteLoadControlLimit(
 	}
 
 	// should we delete the TimePeriod value?
-	if limit.DeleteDuration {
+	// A new limit without duration must also delete the old endTime, see LPC TS 3.4.1.4
+	if limit.DeleteDuration || (limit.Duration == 0 && item.TimePeriod != nil) {
 		deleteSelectors = &model.LoadControlLimitListDataSelectorsType{
 			LimitId: currentLimits[0].LimitId,
 		}
