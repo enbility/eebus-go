@@ -58,11 +58,11 @@ func (e *CRCT) hvacRoomConnected(entity spineapi.EntityRemoteInterface) {
 		}
 
 		if _, err := hvac.RequestHvacSystemFunctionDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := hvac.RequestHvacOperationModeDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 
@@ -83,7 +83,7 @@ func (e *CRCT) hvacRoomConnected(entity spineapi.EntityRemoteInterface) {
 			ScopeType: util.Ptr(model.ScopeTypeTypeRoomAirTemperature),
 		}
 		if _, err := setpoint.RequestSetpointDescriptions(selector, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 }
@@ -93,7 +93,7 @@ func (e *CRCT) hvacSystemFunctionDescriptionDataUpdate(entity spineapi.EntityRem
 	if hvac, err := client.NewHvac(e.LocalEntity, entity); err == nil {
 		// system function descriptions received, now get the setpoint relations
 		if _, err := hvac.RequestHvacSystemFunctionSetpointRelations(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 }
@@ -103,11 +103,11 @@ func (e *CRCT) setpointDescriptionDataUpdate(entity spineapi.EntityRemoteInterfa
 	if setpoint, err := client.NewSetpoint(e.LocalEntity, entity); err == nil {
 		// setpoint descriptions received, now get the constraints and data
 		if _, err := setpoint.RequestSetpointConstraints(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := setpoint.RequestSetpoints(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 }
