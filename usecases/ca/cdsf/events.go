@@ -59,15 +59,15 @@ func (e *CDSF) dhwCircuitConnected(entity spineapi.EntityRemoteInterface) {
 		}
 
 		if _, err := hvac.RequestHvacSystemFunctionDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := hvac.RequestHvacOperationModeDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := hvac.RequestHvacOverrunDescriptions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 }
@@ -77,15 +77,15 @@ func (e *CDSF) hvacSystemFunctionDescriptionDataUpdate(entity spineapi.EntityRem
 	if hvac, err := client.NewHvac(e.LocalEntity, entity); err == nil {
 		// system function descriptions received, now get the relations and data
 		if _, err := hvac.RequestHvacSystemFunctionOperationModeRelations(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := hvac.RequestHvacSystemFunctions(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 
 		if _, err := hvac.RequestHvacOverruns(nil, nil); err != nil {
-			logging.Log().Error(err)
+			logging.Log().Debug(err)
 		}
 	}
 }
