@@ -242,6 +242,7 @@ func (m *MGCP) UpdateDataPowerTotal(
 // Scenario 3
 
 // Use MGCP.UpdateDataEnergyFeedIn in MGCP.Update to set the total feed in energy
+// The energy follows the load convention, so feed-in is passed as a negative value
 // The timestamp is optional and can be nil
 // The valueState shall be set if it differs from the normal valueState otherwise it can be nil
 // The evaluationPeriodStart and evaluationPeriodEnd are optional and can be nil (both must be set to be used)
