@@ -830,8 +830,8 @@ func (_c *EgLPCInterface_WriteConsumptionLimit_Call) RunAndReturn(run func(entit
 }
 
 // WriteFailsafeConsumptionActivePowerLimit provides a mock function for the type EgLPCInterface
-func (_mock *EgLPCInterface) WriteFailsafeConsumptionActivePowerLimit(entity api.EntityRemoteInterface, value float64) (*model.MsgCounterType, error) {
-	ret := _mock.Called(entity, value)
+func (_mock *EgLPCInterface) WriteFailsafeConsumptionActivePowerLimit(entity api.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	ret := _mock.Called(entity, value, resultCB)
 
 	if len(ret) == 0 {
 		panic("no return value specified for WriteFailsafeConsumptionActivePowerLimit")
@@ -839,18 +839,18 @@ func (_mock *EgLPCInterface) WriteFailsafeConsumptionActivePowerLimit(entity api
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, float64) (*model.MsgCounterType, error)); ok {
-		return returnFunc(entity, value)
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
+		return returnFunc(entity, value, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, float64) *model.MsgCounterType); ok {
-		r0 = returnFunc(entity, value)
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
+		r0 = returnFunc(entity, value, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, float64) error); ok {
-		r1 = returnFunc(entity, value)
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, float64, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
+		r1 = returnFunc(entity, value, resultCB)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -865,11 +865,12 @@ type EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call struct {
 // WriteFailsafeConsumptionActivePowerLimit is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - value float64
-func (_e *EgLPCInterface_Expecter) WriteFailsafeConsumptionActivePowerLimit(entity interface{}, value interface{}) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
-	return &EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call{Call: _e.mock.On("WriteFailsafeConsumptionActivePowerLimit", entity, value)}
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
+func (_e *EgLPCInterface_Expecter) WriteFailsafeConsumptionActivePowerLimit(entity interface{}, value interface{}, resultCB interface{}) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
+	return &EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call{Call: _e.mock.On("WriteFailsafeConsumptionActivePowerLimit", entity, value, resultCB)}
 }
 
-func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) Run(run func(entity api.EntityRemoteInterface, value float64)) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
+func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) Run(run func(entity api.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
@@ -879,9 +880,14 @@ func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) Run(run 
 		if args[1] != nil {
 			arg1 = args[1].(float64)
 		}
+		var arg2 func(result model.ResultDataType, msgCounter model.MsgCounterType)
+		if args[2] != nil {
+			arg2 = args[2].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
@@ -892,14 +898,14 @@ func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) Return(m
 	return _c
 }
 
-func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, value float64) (*model.MsgCounterType, error)) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
+func (_c *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, value float64, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *EgLPCInterface_WriteFailsafeConsumptionActivePowerLimit_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // WriteFailsafeDurationMinimum provides a mock function for the type EgLPCInterface
-func (_mock *EgLPCInterface) WriteFailsafeDurationMinimum(entity api.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error) {
-	ret := _mock.Called(entity, duration)
+func (_mock *EgLPCInterface) WriteFailsafeDurationMinimum(entity api.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error) {
+	ret := _mock.Called(entity, duration, resultCB)
 
 	if len(ret) == 0 {
 		panic("no return value specified for WriteFailsafeDurationMinimum")
@@ -907,18 +913,18 @@ func (_mock *EgLPCInterface) WriteFailsafeDurationMinimum(entity api.EntityRemot
 
 	var r0 *model.MsgCounterType
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration) (*model.MsgCounterType, error)); ok {
-		return returnFunc(entity, duration)
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)); ok {
+		return returnFunc(entity, duration, resultCB)
 	}
-	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration) *model.MsgCounterType); ok {
-		r0 = returnFunc(entity, duration)
+	if returnFunc, ok := ret.Get(0).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) *model.MsgCounterType); ok {
+		r0 = returnFunc(entity, duration, resultCB)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*model.MsgCounterType)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, time.Duration) error); ok {
-		r1 = returnFunc(entity, duration)
+	if returnFunc, ok := ret.Get(1).(func(api.EntityRemoteInterface, time.Duration, func(result model.ResultDataType, msgCounter model.MsgCounterType)) error); ok {
+		r1 = returnFunc(entity, duration, resultCB)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -933,11 +939,12 @@ type EgLPCInterface_WriteFailsafeDurationMinimum_Call struct {
 // WriteFailsafeDurationMinimum is a helper method to define mock.On call
 //   - entity api.EntityRemoteInterface
 //   - duration time.Duration
-func (_e *EgLPCInterface_Expecter) WriteFailsafeDurationMinimum(entity interface{}, duration interface{}) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
-	return &EgLPCInterface_WriteFailsafeDurationMinimum_Call{Call: _e.mock.On("WriteFailsafeDurationMinimum", entity, duration)}
+//   - resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)
+func (_e *EgLPCInterface_Expecter) WriteFailsafeDurationMinimum(entity interface{}, duration interface{}, resultCB interface{}) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
+	return &EgLPCInterface_WriteFailsafeDurationMinimum_Call{Call: _e.mock.On("WriteFailsafeDurationMinimum", entity, duration, resultCB)}
 }
 
-func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) Run(run func(entity api.EntityRemoteInterface, duration time.Duration)) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
+func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) Run(run func(entity api.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType))) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 api.EntityRemoteInterface
 		if args[0] != nil {
@@ -947,9 +954,14 @@ func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) Run(run func(entity 
 		if args[1] != nil {
 			arg1 = args[1].(time.Duration)
 		}
+		var arg2 func(result model.ResultDataType, msgCounter model.MsgCounterType)
+		if args[2] != nil {
+			arg2 = args[2].(func(result model.ResultDataType, msgCounter model.MsgCounterType))
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
@@ -960,7 +972,7 @@ func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) Return(msgCounterTyp
 	return _c
 }
 
-func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, duration time.Duration) (*model.MsgCounterType, error)) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
+func (_c *EgLPCInterface_WriteFailsafeDurationMinimum_Call) RunAndReturn(run func(entity api.EntityRemoteInterface, duration time.Duration, resultCB func(result model.ResultDataType, msgCounter model.MsgCounterType)) (*model.MsgCounterType, error)) *EgLPCInterface_WriteFailsafeDurationMinimum_Call {
 	_c.Call.Return(run)
 	return _c
 }

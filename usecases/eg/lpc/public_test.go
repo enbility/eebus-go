@@ -5,6 +5,7 @@ import (
 
 	"github.com/enbility/eebus-go/features/client"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
+	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -191,10 +192,10 @@ func (s *EgLPCSuite) Test_FailsafeConsumptionActivePowerLimit() {
 }
 
 func (s *EgLPCSuite) Test_WriteFailsafeConsumptionActivePowerLimit() {
-	_, err := s.sut.WriteFailsafeConsumptionActivePowerLimit(s.mockRemoteEntity, 6000)
+	_, err := s.sut.WriteFailsafeConsumptionActivePowerLimit(s.mockRemoteEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -210,7 +211,7 @@ func (s *EgLPCSuite) Test_WriteFailsafeConsumptionActivePowerLimit() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.Nil(s.T(), err)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
@@ -225,8 +226,36 @@ func (s *EgLPCSuite) Test_WriteFailsafeConsumptionActivePowerLimit() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.Nil(s.T(), err)
+
+	results := make(chan model.ResultDataType, 1)
+	msgCounter, err := s.sut.WriteFailsafeConsumptionActivePowerLimit(s.monitoredEntity, 6000, func(result model.ResultDataType, _ model.MsgCounterType) {
+		results <- result
+	})
+	assert.Nil(s.T(), err)
+
+	lf := s.sut.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeGeneric, model.RoleTypeClient)
+	_ = lf.HandleMessage(&spineapi.Message{
+		RequestHeader: &model.HeaderType{
+			MsgCounter:          util.Ptr(model.MsgCounterType(100)),
+			MsgCounterReference: msgCounter,
+		},
+		CmdClassifier: model.CmdClassifierTypeResult,
+		Cmd: model.CmdType{
+			ResultData: &model.ResultDataType{ErrorNumber: util.Ptr(model.ErrorNumberTypeCommandRejected)},
+		},
+		FeatureRemote: rFeature,
+		EntityRemote:  s.monitoredEntity,
+		DeviceRemote:  s.remoteDevice,
+	})
+
+	select {
+	case result := <-results:
+		assert.Equal(s.T(), model.ErrorNumberTypeCommandRejected, *result.ErrorNumber)
+	case <-time.After(time.Second):
+		s.T().Fatal("result callback not invoked")
+	}
 }
 
 func (s *EgLPCSuite) Test_FailsafeDurationMinimum() {
@@ -292,10 +321,10 @@ func (s *EgLPCSuite) Test_FailsafeDurationMinimum() {
 }
 
 func (s *EgLPCSuite) Test_WriteFailsafeDurationMinimum() {
-	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2))
+	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -311,7 +340,7 @@ func (s *EgLPCSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
@@ -326,10 +355,10 @@ func (s *EgLPCSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.Nil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1), nil)
 	assert.NotNil(s.T(), err)
 }
 

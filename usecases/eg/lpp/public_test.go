@@ -185,10 +185,10 @@ func (s *EgLPPSuite) Test_FailsafeProductionActivePowerLimit() {
 }
 
 func (s *EgLPPSuite) Test_WriteFailsafeProductionActivePowerLimit() {
-	_, err := s.sut.WriteFailsafeProductionActivePowerLimit(s.mockRemoteEntity, 6000)
+	_, err := s.sut.WriteFailsafeProductionActivePowerLimit(s.mockRemoteEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -204,7 +204,7 @@ func (s *EgLPPSuite) Test_WriteFailsafeProductionActivePowerLimit() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.Nil(s.T(), err)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
@@ -219,7 +219,7 @@ func (s *EgLPPSuite) Test_WriteFailsafeProductionActivePowerLimit() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000)
+	_, err = s.sut.WriteFailsafeProductionActivePowerLimit(s.monitoredEntity, 6000, nil)
 	assert.Nil(s.T(), err)
 }
 
@@ -286,10 +286,10 @@ func (s *EgLPPSuite) Test_FailsafeDurationMinimum() {
 }
 
 func (s *EgLPPSuite) Test_WriteFailsafeDurationMinimum() {
-	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2))
+	_, err := s.sut.WriteFailsafeDurationMinimum(s.mockRemoteEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	descData := &model.DeviceConfigurationKeyValueDescriptionListDataType{
@@ -305,7 +305,7 @@ func (s *EgLPPSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr := rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueDescriptionListData, descData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.NotNil(s.T(), err)
 
 	keyData := &model.DeviceConfigurationKeyValueListDataType{
@@ -320,10 +320,10 @@ func (s *EgLPPSuite) Test_WriteFailsafeDurationMinimum() {
 	_, fErr = rFeature.UpdateData(true, model.FunctionTypeDeviceConfigurationKeyValueListData, keyData, nil, nil)
 	assert.Nil(s.T(), fErr)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*2), nil)
 	assert.Nil(s.T(), err)
 
-	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1))
+	_, err = s.sut.WriteFailsafeDurationMinimum(s.monitoredEntity, time.Duration(time.Hour*1), nil)
 	assert.NotNil(s.T(), err)
 }
 
