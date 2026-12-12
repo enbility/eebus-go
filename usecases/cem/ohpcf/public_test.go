@@ -1,7 +1,9 @@
 package ohpcf
 
 import (
+	eebusapi "github.com/enbility/eebus-go/api"
 	"github.com/enbility/eebus-go/usecases/api"
+	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
 	"github.com/enbility/spine-go/util"
 	"github.com/stretchr/testify/assert"
@@ -448,6 +450,72 @@ func (s *CemOhPCFSuite) Test_ResumePowerConsumptionProcess() {
 	msgCounter, err := s.sut.ResumePowerConsumptionProcess(s.monitoredEntity, nil)
 	assert.NotNil(s.T(), msgCounter)
 	assert.Nil(s.T(), err)
+}
+
+func (s *CemOhPCFSuite) Test_PowerConsumptionProcessCommandStates() {
+	type command func(spineapi.EntityRemoteInterface, func(model.ResultDataType, model.MsgCounterType)) (*model.MsgCounterType, error)
+	schedule := func(e spineapi.EntityRemoteInterface, cb func(model.ResultDataType, model.MsgCounterType)) (*model.MsgCounterType, error) {
+		return s.sut.SchedulePowerConsumptionProcess(e, 0, cb)
+	}
+
+	tests := []struct {
+		name      string
+		cmd       command
+		state     model.PowerSequenceStateType
+		pausable  bool
+		stoppable bool
+		allowed   bool
+	}{
+		{"schedule inactive", schedule, model.PowerSequenceStateTypeInactive, false, false, true},
+		{"reschedule scheduled", schedule, model.PowerSequenceStateTypeScheduled, false, false, true},
+		{"schedule running", schedule, model.PowerSequenceStateTypeRunning, true, true, false},
+		{"pause running", s.sut.PausePowerConsumptionProcess, model.PowerSequenceStateTypeRunning, true, false, true},
+		{"pause running not pausable", s.sut.PausePowerConsumptionProcess, model.PowerSequenceStateTypeRunning, false, true, false},
+		{"pause scheduled", s.sut.PausePowerConsumptionProcess, model.PowerSequenceStateTypeScheduled, true, true, false},
+		{"resume paused", s.sut.ResumePowerConsumptionProcess, model.PowerSequenceStateTypePaused, true, true, true},
+		{"resume running", s.sut.ResumePowerConsumptionProcess, model.PowerSequenceStateTypeRunning, true, true, false},
+		{"abort running", s.sut.AbortPowerConsumptionProcess, model.PowerSequenceStateTypeRunning, false, true, true},
+		{"abort running not stoppable", s.sut.AbortPowerConsumptionProcess, model.PowerSequenceStateTypeRunning, true, false, false},
+		{"abort completed", s.sut.AbortPowerConsumptionProcess, model.PowerSequenceStateTypeCompleted, true, true, false},
+	}
+
+	rFeature := s.remoteDevice.FeatureByEntityTypeAndRole(s.monitoredEntity, model.FeatureTypeTypeSmartEnergyManagementPs, model.RoleTypeServer)
+
+	for _, tc := range tests {
+		data := &model.SmartEnergyManagementPsDataType{
+			Alternatives: []model.SmartEnergyManagementPsAlternativesType{{
+				PowerSequence: []model.SmartEnergyManagementPsPowerSequenceType{{
+					Description: &model.PowerSequenceDescriptionDataType{
+						SequenceId: util.Ptr(model.PowerSequenceIdType(1)),
+					},
+					State: &model.PowerSequenceStateDataType{
+						State: util.Ptr(tc.state),
+					},
+					OperatingConstraintsInterrupt: &model.OperatingConstraintsInterruptDataType{
+						IsPausable:  util.Ptr(tc.pausable),
+						IsStoppable: util.Ptr(tc.stoppable),
+					},
+					PowerTimeSlot: []model.SmartEnergyManagementPsPowerTimeSlotType{{
+						ValueList: &model.SmartEnergyManagementPsPowerTimeSlotValueListType{
+							Value: []model.PowerTimeSlotValueDataType{{
+								Value:     model.NewScaledNumberType(1000),
+								ValueType: util.Ptr(model.PowerTimeSlotValueTypeTypePower),
+							}},
+						},
+					}},
+				}},
+			}},
+		}
+		_, fErr := rFeature.UpdateData(true, model.FunctionTypeSmartEnergyManagementPsData, data, nil, nil)
+		assert.Nil(s.T(), fErr)
+
+		_, err := tc.cmd(s.monitoredEntity, nil)
+		if tc.allowed {
+			assert.Nil(s.T(), err, tc.name)
+		} else {
+			assert.ErrorIs(s.T(), err, eebusapi.ErrNotSupported, tc.name)
+		}
+	}
 }
 
 // Helper methods

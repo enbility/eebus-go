@@ -297,6 +297,11 @@ func (o *OHPCF) SchedulePowerConsumptionProcess(entity spineapi.EntityRemoteInte
 		return nil, err
 	}
 
+	// a process can only be (re-)scheduled before it started
+	if info.State != model.PowerSequenceStateTypeInactive && info.State != model.PowerSequenceStateTypeScheduled {
+		return nil, api.ErrNotSupported
+	}
+
 	data := &model.SmartEnergyManagementPsDataType{
 		Alternatives: []model.SmartEnergyManagementPsAlternativesType{{
 			PowerSequence: []model.SmartEnergyManagementPsPowerSequenceType{{
@@ -322,6 +327,11 @@ func (o *OHPCF) AbortPowerConsumptionProcess(entity spineapi.EntityRemoteInterfa
 		return nil, err
 	}
 
+	if !info.IsStoppable || info.State == model.PowerSequenceStateTypeInactive ||
+		info.State == model.PowerSequenceStateTypeCompleted || info.State == model.PowerSequenceStateTypeInvalid {
+		return nil, api.ErrNotSupported
+	}
+
 	data := &model.SmartEnergyManagementPsDataType{
 		Alternatives: []model.SmartEnergyManagementPsAlternativesType{{
 			PowerSequence: []model.SmartEnergyManagementPsPowerSequenceType{{
@@ -345,6 +355,10 @@ func (o *OHPCF) PausePowerConsumptionProcess(entity spineapi.EntityRemoteInterfa
 		return nil, err
 	}
 
+	if info.State != model.PowerSequenceStateTypeRunning || !info.IsPausable {
+		return nil, api.ErrNotSupported
+	}
+
 	data := &model.SmartEnergyManagementPsDataType{
 		Alternatives: []model.SmartEnergyManagementPsAlternativesType{{
 			PowerSequence: []model.SmartEnergyManagementPsPowerSequenceType{{
@@ -366,6 +380,10 @@ func (o *OHPCF) ResumePowerConsumptionProcess(entity spineapi.EntityRemoteInterf
 	info, err := o.OptionalPowerConsumption(entity)
 	if err != nil {
 		return nil, err
+	}
+
+	if info.State != model.PowerSequenceStateTypePaused && info.State != model.PowerSequenceStateTypeScheduledPaused {
+		return nil, api.ErrNotSupported
 	}
 
 	data := &model.SmartEnergyManagementPsDataType{
