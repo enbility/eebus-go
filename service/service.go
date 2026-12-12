@@ -37,8 +37,6 @@ type Service struct {
 
 	serviceHandler api.ServiceReaderInterface
 
-	usecases []api.UseCaseInterface
-
 	// defines wether a user interaction to accept pairing is possible
 	isPairingPossible bool
 
@@ -213,8 +211,6 @@ func (s *Service) IsRunning() bool {
 //
 // see usecase.AddFeatures() for more information
 func (s *Service) AddUseCase(useCase api.UseCaseInterface) error {
-	s.usecases = append(s.usecases, useCase)
-
 	if err := useCase.AddFeatures(); err != nil {
 		return err
 	}
