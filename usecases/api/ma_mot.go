@@ -21,7 +21,7 @@ type MaMOTInterface interface {
 	//
 	// possible errors:
 	//   - ErrDataNotAvailable if no such value is (yet) available
-	//   - ErrDataInvalid if the currently available data is invalid and should be ignored
+	//   - ErrDataInvalid if the device reports the value state "error", the value should be ignored
 	//   - and others
 	Temperature(entity spineapi.EntityRemoteInterface, unit model.UnitOfMeasurementType) (float64, error)
 }
