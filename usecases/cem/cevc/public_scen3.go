@@ -31,8 +31,17 @@ func (e *CEVC) IncentiveConstraints(entity spineapi.EntityRemoteInterface) (ucap
 		return result, err
 	}
 
+	if len(constraints) == 0 {
+		return result, api.ErrDataNotAvailable
+	}
+
 	// only use the first constraint
 	constraint := constraints[0]
+
+	// incentiveSlotConstraints is optional (CEVC TS Table 10)
+	if constraint.IncentiveSlotConstraints == nil {
+		return result, nil
+	}
 
 	if constraint.IncentiveSlotConstraints.SlotCountMin != nil {
 		result.MinSlots = uint(*constraint.IncentiveSlotConstraints.SlotCountMin)
