@@ -1,6 +1,8 @@
 package internal
 
 import (
+	"time"
+
 	"github.com/enbility/eebus-go/features/server"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	spineapi "github.com/enbility/spine-go/api"
@@ -82,6 +84,41 @@ func (s *InternalSuite) Test_ConfigurationWriteRequiresApproval() {
 	approvalRequired, err = ConfigurationWriteRequiresApproval(&msg, s.localEntity, configsToApprove)
 	assert.Nil(s.T(), err)
 	assert.True(s.T(), approvalRequired)
+}
+
+func (s *InternalSuite) Test_ConfigurationWriteRequiresApproval_FailsafeDurationRange() {
+	configsToApprove := map[model.DeviceConfigurationKeyNameType]struct{}{
+		model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum: {},
+	}
+	dcs, err := server.NewDeviceConfiguration(s.localEntity)
+	require.NoError(s.T(), err)
+	keyId := dcs.AddKeyValueDescription(model.DeviceConfigurationKeyValueDescriptionDataType{
+		KeyName:   util.Ptr(model.DeviceConfigurationKeyNameTypeFailsafeDurationMinimum),
+		ValueType: util.Ptr(model.DeviceConfigurationKeyValueTypeTypeDuration),
+	})
+	require.NotNil(s.T(), keyId)
+
+	for _, tc := range []struct {
+		duration time.Duration
+		valid    bool
+	}{
+		{time.Hour, false},
+		{time.Hour * 2, true},
+		{time.Hour * 24, true},
+		{time.Hour * 25, false},
+	} {
+		data := []model.DeviceConfigurationKeyValueDataType{{
+			KeyId: keyId,
+			Value: &model.DeviceConfigurationKeyValueValueType{Duration: model.NewDurationType(tc.duration)},
+		}}
+		msg := spineapi.Message{
+			RequestHeader: &model.HeaderType{MsgCounter: util.Ptr(model.MsgCounterType(1))},
+			Cmd:           model.CmdType{DeviceConfigurationKeyValueListData: &model.DeviceConfigurationKeyValueListDataType{DeviceConfigurationKeyValueData: data}},
+		}
+		approvalRequired, err := ConfigurationWriteRequiresApproval(&msg, s.localEntity, configsToApprove)
+		assert.Equal(s.T(), tc.valid, err == nil, tc.duration)
+		assert.Equal(s.T(), tc.valid, approvalRequired, tc.duration)
+	}
 }
 
 func (s *InternalSuite) Test_GroupPendingDeviceConfigurations() {
