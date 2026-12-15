@@ -27,8 +27,45 @@ func (s *CemOhPCFSuite) Test_Events() {
 
 	payload.EventType = spineapi.EventTypeDataChange
 	payload.ChangeType = spineapi.ElementChangeUpdate
+
+	// test scenario gate rejects data changes without scenarios
 	payload.Data = util.Ptr(model.SmartEnergyManagementPsDataType{})
 	s.sut.HandleEvent(payload)
+
+	s.setUpUseCaseScenarios()
+
+	payload.Entity = s.monitoredEntity
+	payload.Data = util.Ptr(model.SmartEnergyManagementPsDataType{})
+	s.sut.HandleEvent(payload)
+}
+
+func (s *CemOhPCFSuite) setUpUseCaseScenarios() {
+	address := &model.FeatureAddressType{
+		Device:  s.monitoredEntity.Device().Address(),
+		Entity:  []model.AddressEntityType{0},
+		Feature: util.Ptr(model.AddressFeatureType(0)),
+	}
+	nodeFeature := s.remoteDevice.FeatureByAddress(address)
+
+	data := &model.NodeManagementUseCaseDataType{}
+	data.AddUseCaseSupport(
+		model.FeatureAddressType{},
+		model.UseCaseActorTypeCompressor,
+		model.UseCaseNameTypeOptimizationOfSelfConsumptionByHeatPumpCompressorFlexibility,
+		"1.0.0",
+		"release",
+		true,
+		[]model.UseCaseScenarioSupportType{1, 2})
+	_, _ = nodeFeature.UpdateData(true, model.FunctionTypeNodeManagementUseCaseData, data, nil, nil)
+
+	payload := spineapi.EventPayload{
+		Device:     s.remoteDevice,
+		Entity:     s.monitoredEntity,
+		EventType:  spineapi.EventTypeDataChange,
+		ChangeType: spineapi.ElementChangeUpdate,
+		Data:       &model.NodeManagementUseCaseDataType{},
+	}
+	s.sut.UseCaseBase.HandleEvent(payload)
 }
 
 func (s *CemOhPCFSuite) Test_loadSmartEnergyManagementPsDataType() {

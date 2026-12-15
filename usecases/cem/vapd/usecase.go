@@ -2,6 +2,7 @@ package vapd
 
 import (
 	"errors"
+
 	"github.com/enbility/eebus-go/api"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	"github.com/enbility/eebus-go/usecases/usecase"
@@ -68,6 +69,15 @@ func NewVAPD(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEventC
 
 	uc := &VAPD{
 		UseCaseBase: usecase,
+	}
+
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
+		// only connect when the use case becomes available for the entity
+		if len(previousScenarios) != 0 {
+			return
+		}
+
+		uc.inverterConnected(entity)
 	}
 
 	_ = localEntity.Device().Events().Subscribe(uc)

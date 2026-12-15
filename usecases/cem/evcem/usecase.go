@@ -2,6 +2,7 @@ package evcem
 
 import (
 	"errors"
+
 	"github.com/enbility/eebus-go/api"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	usecase "github.com/enbility/eebus-go/usecases/usecase"
@@ -76,6 +77,15 @@ func NewEVCEM(
 	uc := &EVCEM{
 		UseCaseBase: usecase,
 		service:     service,
+	}
+
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
+		// only connect when the use case becomes available for the entity
+		if len(previousScenarios) != 0 {
+			return
+		}
+
+		uc.evConnected(entity)
 	}
 
 	_ = localEntity.Device().Events().Subscribe(uc)

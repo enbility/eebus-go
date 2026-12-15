@@ -2,7 +2,6 @@ package cevc
 
 import (
 	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
 	"github.com/enbility/ship-go/logging"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
@@ -17,13 +16,13 @@ func (e *CEVC) HandleEvent(payload spineapi.EventPayload) {
 		return
 	}
 
-	if internal.IsEntityAdded(payload) {
-		e.evConnected(payload.Entity)
+	if payload.EventType != spineapi.EventTypeDataChange ||
+		payload.ChangeType != spineapi.ElementChangeUpdate {
 		return
 	}
 
-	if payload.EventType != spineapi.EventTypeDataChange ||
-		payload.ChangeType != spineapi.ElementChangeUpdate {
+	// In CEVC, scenario 1 is optional so we check for scenario 2 which is mandatory
+	if !e.IsScenarioAvailableAtEntity(payload.Entity, 2) {
 		return
 	}
 

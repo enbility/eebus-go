@@ -22,6 +22,12 @@ type UseCaseBase struct {
 	EventCB            api.EntityEventCallback
 	useCaseUpdateEvent api.EventType
 
+	// Called when an entity's available scenarios change.
+	// previousScenarios contains the scenario set before the change, it is empty
+	// when the use case becomes available for the entity.
+	// Runs within the same goroutine as useCaseDataUpdate.
+	OnScenariosChanged func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint)
+
 	availableEntityScenarios []api.RemoteEntityScenarios // map of scenarios and their availability for each compatible remote entity
 
 	validActorTypes     []model.UseCaseActorType // valid remote actor types for this use case
@@ -133,6 +139,8 @@ func (u *UseCaseBase) RemoteEntitiesScenarios() []api.RemoteEntityScenarios {
 
 // return the currently available scenarios for the use case for a remote entity
 func (u *UseCaseBase) AvailableScenariosForEntity(entity spineapi.EntityRemoteInterface) []uint {
+	u.mux.Lock()
+	defer u.mux.Unlock()
 	_, scenarios := u.entitiyScenarioIndexOfEntity(entity)
 
 	return scenarios
@@ -143,7 +151,11 @@ func (u *UseCaseBase) IsScenarioAvailableAtEntity(
 	entity spineapi.EntityRemoteInterface,
 	scenario uint,
 ) bool {
-	if _, scenarios := u.entitiyScenarioIndexOfEntity(entity); scenarios != nil {
+	u.mux.Lock()
+	defer u.mux.Unlock()
+
+	_, scenarios := u.entitiyScenarioIndexOfEntity(entity)
+	if scenarios != nil {
 		return slices.Contains(scenarios, scenario)
 	}
 
@@ -151,10 +163,8 @@ func (u *UseCaseBase) IsScenarioAvailableAtEntity(
 }
 
 // return the indices of all entities of the device in the available entity scenarios
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) entityScenarioIndicesOfDevice(device spineapi.DeviceRemoteInterface) []int {
-	u.mux.Lock()
-	defer u.mux.Unlock()
-
 	indices := []int{}
 
 	for i, remoteEntityScenarios := range u.availableEntityScenarios {
@@ -172,10 +182,8 @@ func (u *UseCaseBase) entityScenarioIndicesOfDevice(device spineapi.DeviceRemote
 
 // return the index and the scenarios of the entity in the available entity scenarios
 // and return -1 and nil if not found
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) entitiyScenarioIndexOfEntity(entity spineapi.EntityRemoteInterface) (int, []uint) {
-	u.mux.Lock()
-	defer u.mux.Unlock()
-
 	for i, remoteEntityScenarios := range u.availableEntityScenarios {
 		if entity != nil && entity.Address() != nil &&
 			remoteEntityScenarios.Entity != nil && remoteEntityScenarios.Entity.Address() != nil &&
@@ -200,38 +208,66 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		scenarioValues = append(scenarioValues, uint(scenario))
 	}
 
-	i, _ := u.entitiyScenarioIndexOfEntity(entity)
+	u.mux.Lock()
+	i, previousScenarios := u.entitiyScenarioIndexOfEntity(entity)
+
 	if i == -1 {
 		newItem := api.RemoteEntityScenarios{
 			Entity:    entity,
 			Scenarios: scenarioValues,
 		}
 
-		u.mux.Lock()
 		u.availableEntityScenarios = append(u.availableEntityScenarios, newItem)
-		u.mux.Unlock()
 
 		updateEvent = true
-	} else if i >= 0 && slices.Compare(u.availableEntityScenarios[i].Scenarios, scenarioValues) != 0 {
-		u.mux.Lock()
+	} else if i >= 0 && slices.Compare(previousScenarios, scenarioValues) != 0 {
 		u.availableEntityScenarios[i].Scenarios = scenarioValues
-		u.mux.Unlock()
 
 		updateEvent = true
 	}
+	u.mux.Unlock()
 
-	if updateEvent && u.EventCB != nil {
-		u.EventCB(entity.Device().Ski(), entity.Device(), entity, u.useCaseUpdateEvent)
+	if updateEvent {
+		if u.OnScenariosChanged != nil && len(scenarioValues) > 0 {
+			u.OnScenariosChanged(entity, previousScenarios, scenarioValues)
+		}
+		if u.EventCB != nil {
+			u.EventCB(entity.Device().Ski(), entity.Device(), entity, u.useCaseUpdateEvent)
+		}
+	}
+}
+
+// clear scenarios for entities of a device that were not updated during useCaseDataUpdate
+func (u *UseCaseBase) clearStaleEntityScenarios(
+	device spineapi.DeviceRemoteInterface,
+	updatedEntities map[spineapi.EntityRemoteInterface]bool,
+) {
+	u.mux.Lock()
+	staleEntities := []spineapi.EntityRemoteInterface{}
+	indices := u.entityScenarioIndicesOfDevice(device)
+	for _, idx := range indices {
+		entity := u.availableEntityScenarios[idx].Entity
+
+		if !updatedEntities[entity] {
+			staleEntities = append(staleEntities, entity)
+		}
+	}
+	u.mux.Unlock()
+
+	for _, entity := range staleEntities {
+		u.updateRemoteEntityScenarios(entity, nil)
 	}
 }
 
 // remove all remote entities of a device from the use case
 func (u *UseCaseBase) removeDeviceFromAvailableEntityScenarios(device spineapi.DeviceRemoteInterface) {
+	u.mux.Lock()
 	indicies := u.entityScenarioIndicesOfDevice(device)
 
 	for i := len(indicies) - 1; i >= 0; i-- {
 		u.removeEntityIndexFromAvailableEntityScenarios(indicies[i])
 	}
+	u.mux.Unlock()
 
 	if u.EventCB != nil && len(indicies) > 0 {
 		u.EventCB(device.Ski(), device, nil, u.useCaseUpdateEvent)
@@ -240,21 +276,24 @@ func (u *UseCaseBase) removeDeviceFromAvailableEntityScenarios(device spineapi.D
 
 // remove a remote entity from the use case
 func (u *UseCaseBase) removeEntityFromAvailableEntityScenarios(entity spineapi.EntityRemoteInterface) {
+	u.mux.Lock()
+	hasRemoved := false
 	if i, _ := u.entitiyScenarioIndexOfEntity(entity); i >= 0 {
 		u.removeEntityIndexFromAvailableEntityScenarios(i)
+		hasRemoved = true
+	}
+	u.mux.Unlock()
 
-		if u.EventCB != nil {
-			remoteDevice := entity.Device()
-			u.EventCB(remoteDevice.Ski(), remoteDevice, entity, u.useCaseUpdateEvent)
-		}
+	if u.EventCB != nil && hasRemoved {
+		remoteDevice := entity.Device()
+		u.EventCB(remoteDevice.Ski(), remoteDevice, entity, u.useCaseUpdateEvent)
 	}
 }
 
 // do the actual removal of the entity from the available entity scenarios
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) removeEntityIndexFromAvailableEntityScenarios(index int) {
-	u.mux.Lock()
 	u.availableEntityScenarios = append(u.availableEntityScenarios[:index], u.availableEntityScenarios[index+1:]...)
-	u.mux.Unlock()
 }
 
 // return the required server features for a use case scenario

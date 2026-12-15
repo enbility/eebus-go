@@ -2,7 +2,6 @@ package ohpcf
 
 import (
 	"github.com/enbility/eebus-go/features/client"
-	"github.com/enbility/eebus-go/usecases/internal"
 	"github.com/enbility/ship-go/logging"
 	spineapi "github.com/enbility/spine-go/api"
 	"github.com/enbility/spine-go/model"
@@ -16,11 +15,13 @@ func (o *OHPCF) HandleEvent(payload spineapi.EventPayload) {
 		return
 	}
 
-	if internal.IsEntityAdded(payload) {
-		o.connected(payload.Entity)
+	if payload.EventType != spineapi.EventTypeDataChange ||
+		payload.ChangeType != spineapi.ElementChangeUpdate {
+		return
 	}
 
-	if payload.Data == nil {
+	// scenario 1 is mandatory for the remote entity
+	if !o.IsScenarioAvailableAtEntity(payload.Entity, 1) {
 		return
 	}
 

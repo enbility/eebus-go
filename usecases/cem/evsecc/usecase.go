@@ -2,6 +2,7 @@ package evsecc
 
 import (
 	"errors"
+
 	"github.com/enbility/eebus-go/api"
 	ucapi "github.com/enbility/eebus-go/usecases/api"
 	"github.com/enbility/eebus-go/usecases/usecase"
@@ -57,6 +58,15 @@ func NewEVSECC(localEntity spineapi.EntityLocalInterface, eventCB api.EntityEven
 
 	uc := &EVSECC{
 		UseCaseBase: usecase,
+	}
+
+	uc.OnScenariosChanged = func(entity spineapi.EntityRemoteInterface, previousScenarios []uint, scenarios []uint) {
+		// only connect when the use case becomes available for the entity
+		if len(previousScenarios) != 0 {
+			return
+		}
+
+		uc.evseConnected(entity)
 	}
 
 	_ = localEntity.Device().Events().Subscribe(uc)
