@@ -163,10 +163,8 @@ func (u *UseCaseBase) IsScenarioAvailableAtEntity(
 }
 
 // return the indices of all entities of the device in the available entity scenarios
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) entityScenarioIndicesOfDevice(device spineapi.DeviceRemoteInterface) []int {
-	u.mux.Lock()
-	defer u.mux.Unlock()
-
 	indices := []int{}
 
 	for i, remoteEntityScenarios := range u.availableEntityScenarios {
@@ -244,25 +242,32 @@ func (u *UseCaseBase) clearStaleEntityScenarios(
 	device spineapi.DeviceRemoteInterface,
 	updatedEntities map[spineapi.EntityRemoteInterface]bool,
 ) {
+	u.mux.Lock()
+	staleEntities := []spineapi.EntityRemoteInterface{}
 	indices := u.entityScenarioIndicesOfDevice(device)
 	for _, idx := range indices {
-		u.mux.Lock()
 		entity := u.availableEntityScenarios[idx].Entity
-		u.mux.Unlock()
 
 		if !updatedEntities[entity] {
-			u.updateRemoteEntityScenarios(entity, nil)
+			staleEntities = append(staleEntities, entity)
 		}
+	}
+	u.mux.Unlock()
+
+	for _, entity := range staleEntities {
+		u.updateRemoteEntityScenarios(entity, nil)
 	}
 }
 
 // remove all remote entities of a device from the use case
 func (u *UseCaseBase) removeDeviceFromAvailableEntityScenarios(device spineapi.DeviceRemoteInterface) {
+	u.mux.Lock()
 	indicies := u.entityScenarioIndicesOfDevice(device)
 
 	for i := len(indicies) - 1; i >= 0; i-- {
 		u.removeEntityIndexFromAvailableEntityScenarios(indicies[i])
 	}
+	u.mux.Unlock()
 
 	if u.EventCB != nil && len(indicies) > 0 {
 		u.EventCB(device.Ski(), device, nil, u.useCaseUpdateEvent)
@@ -271,21 +276,24 @@ func (u *UseCaseBase) removeDeviceFromAvailableEntityScenarios(device spineapi.D
 
 // remove a remote entity from the use case
 func (u *UseCaseBase) removeEntityFromAvailableEntityScenarios(entity spineapi.EntityRemoteInterface) {
+	u.mux.Lock()
+	hasRemoved := false
 	if i, _ := u.entitiyScenarioIndexOfEntity(entity); i >= 0 {
 		u.removeEntityIndexFromAvailableEntityScenarios(i)
+		hasRemoved = true
+	}
+	u.mux.Unlock()
 
-		if u.EventCB != nil {
-			remoteDevice := entity.Device()
-			u.EventCB(remoteDevice.Ski(), remoteDevice, entity, u.useCaseUpdateEvent)
-		}
+	if u.EventCB != nil && hasRemoved {
+		remoteDevice := entity.Device()
+		u.EventCB(remoteDevice.Ski(), remoteDevice, entity, u.useCaseUpdateEvent)
 	}
 }
 
 // do the actual removal of the entity from the available entity scenarios
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) removeEntityIndexFromAvailableEntityScenarios(index int) {
-	u.mux.Lock()
 	u.availableEntityScenarios = append(u.availableEntityScenarios[:index], u.availableEntityScenarios[index+1:]...)
-	u.mux.Unlock()
 }
 
 // return the required server features for a use case scenario
