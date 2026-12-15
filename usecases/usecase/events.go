@@ -134,6 +134,6 @@ func (u *UseCaseBase) useCaseDataUpdate(
 	}
 
 	// clear scenarios for entities of this device that were not updated,
-	// e.g. because the use case was removed or set unavailable
+	// e.g. because the use case was removed
 	u.clearStaleEntityScenarios(remoteDevice, updatedEntities)
 }
