@@ -139,6 +139,8 @@ func (u *UseCaseBase) RemoteEntitiesScenarios() []api.RemoteEntityScenarios {
 
 // return the currently available scenarios for the use case for a remote entity
 func (u *UseCaseBase) AvailableScenariosForEntity(entity spineapi.EntityRemoteInterface) []uint {
+	u.mux.Lock()
+	defer u.mux.Unlock()
 	_, scenarios := u.entitiyScenarioIndexOfEntity(entity)
 
 	return scenarios
@@ -149,7 +151,11 @@ func (u *UseCaseBase) IsScenarioAvailableAtEntity(
 	entity spineapi.EntityRemoteInterface,
 	scenario uint,
 ) bool {
-	if _, scenarios := u.entitiyScenarioIndexOfEntity(entity); scenarios != nil {
+	u.mux.Lock()
+	defer u.mux.Unlock()
+
+	_, scenarios := u.entitiyScenarioIndexOfEntity(entity)
+	if scenarios != nil {
 		return slices.Contains(scenarios, scenario)
 	}
 
@@ -178,10 +184,8 @@ func (u *UseCaseBase) entityScenarioIndicesOfDevice(device spineapi.DeviceRemote
 
 // return the index and the scenarios of the entity in the available entity scenarios
 // and return -1 and nil if not found
+// make sure to lock u.mux before calling this function
 func (u *UseCaseBase) entitiyScenarioIndexOfEntity(entity spineapi.EntityRemoteInterface) (int, []uint) {
-	u.mux.Lock()
-	defer u.mux.Unlock()
-
 	for i, remoteEntityScenarios := range u.availableEntityScenarios {
 		if entity != nil && entity.Address() != nil &&
 			remoteEntityScenarios.Entity != nil && remoteEntityScenarios.Entity.Address() != nil &&
@@ -206,12 +210,8 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 		scenarioValues = append(scenarioValues, uint(scenario))
 	}
 
-	i, _ := u.entitiyScenarioIndexOfEntity(entity)
-
-	previousScenarios := []uint{}
-	if i >= 0 {
-		previousScenarios = u.availableEntityScenarios[i].Scenarios
-	}
+	u.mux.Lock()
+	i, previousScenarios := u.entitiyScenarioIndexOfEntity(entity)
 
 	if i == -1 {
 		newItem := api.RemoteEntityScenarios{
@@ -219,18 +219,15 @@ func (u *UseCaseBase) updateRemoteEntityScenarios(
 			Scenarios: scenarioValues,
 		}
 
-		u.mux.Lock()
 		u.availableEntityScenarios = append(u.availableEntityScenarios, newItem)
-		u.mux.Unlock()
 
 		updateEvent = true
 	} else if i >= 0 && slices.Compare(previousScenarios, scenarioValues) != 0 {
-		u.mux.Lock()
 		u.availableEntityScenarios[i].Scenarios = scenarioValues
-		u.mux.Unlock()
 
 		updateEvent = true
 	}
+	u.mux.Unlock()
 
 	if updateEvent {
 		if u.OnScenariosChanged != nil && len(scenarioValues) > 0 {
