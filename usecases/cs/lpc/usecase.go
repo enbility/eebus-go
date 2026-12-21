@@ -27,7 +27,8 @@ type LPC struct {
 
 	heartbeatDiag *features.DeviceDiagnosis
 
-	heartbeatKeoWorkaround bool // required because KEO Stack uses multiple identical entities for the same functionality, and it is not clear which to use
+	heartbeatMux           sync.Mutex // protects heartbeatKeoWorkaround and the workaround's subscription
+	heartbeatKeoWorkaround bool       // required because KEO Stack uses multiple identical entities for the same functionality, and it is not clear which to use
 }
 
 var _ ucapi.CsLPCInterface = (*LPC)(nil)

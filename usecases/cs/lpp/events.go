@@ -1,6 +1,8 @@
 package lpp
 
 import (
+	"reflect"
+
 	"github.com/enbility/eebus-go/features/client"
 	"github.com/enbility/eebus-go/features/server"
 	internal "github.com/enbility/eebus-go/usecases/internal"
@@ -119,11 +121,31 @@ func (e *LPP) deviceConnected(payload spineapi.EventPayload) {
 	// we found more than one matching entity, this is not good
 	// according to KEO the subscription should be done on the entity that requests a binding to
 	// the local loadControlLimit server feature
+	e.heartbeatMux.Lock()
 	e.heartbeatKeoWorkaround = true
+	e.heartbeatMux.Unlock()
+
+	// events are handled concurrently, so the binding event may have been
+	// handled before the workaround was enabled
+	serverF := e.LocalEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
+	if serverF == nil {
+		return
+	}
+	for _, binding := range e.LocalEntity.Device().BindingManager().BindingsForRemoteDevice(remoteDevice) {
+		if binding.ClientAddress == nil || !reflect.DeepEqual(binding.ServerAddress, serverF.Address()) {
+			continue
+		}
+		if entity := remoteDevice.Entity(binding.ClientAddress.Entity); entity != nil {
+			e.subscribeHeartbeatWorkaround(spineapi.EventPayload{Entity: entity})
+		}
+	}
 }
 
 // subscribe to the DeviceDiagnosis Server of the entity that created a binding
 func (e *LPP) subscribeHeartbeatWorkaround(payload spineapi.EventPayload) {
+	e.heartbeatMux.Lock()
+	defer e.heartbeatMux.Unlock()
+
 	// is the workaround is needed?
 	if e.heartbeatKeoWorkaround {
 		if localDeviceDiag, err := client.NewDeviceDiagnosis(e.LocalEntity, payload.Entity); err == nil {
