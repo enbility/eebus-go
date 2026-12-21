@@ -215,7 +215,20 @@ func (s *CsLPPSuite) Test_multipleDeviceDiagServer() {
 	}
 	s.remoteDevice.UpdateDevice(detailedData.DeviceInformation.Description)
 
+	// the binding event is handled before the device connected event
+	localEntity := s.service.LocalDevice().EntityForType(model.EntityTypeTypeCEM)
+	serverF := localEntity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeServer)
+	entity := s.remoteDevice.Entity([]model.AddressEntityType{3})
+	err = s.service.LocalDevice().BindingManager().AddBinding(s.remoteDevice, model.BindingManagementRequestCallType{
+		ClientAddress: entity.FeatureOfTypeAndRole(model.FeatureTypeTypeLoadControl, model.RoleTypeClient).Address(),
+		ServerAddress: serverF.Address(),
+	})
+	assert.Nil(s.T(), err)
+	s.sut.subscribeHeartbeatWorkaround(spineapi.EventPayload{Entity: entity})
+	assert.Nil(s.T(), s.sut.heartbeatDiag)
+
 	s.sut.deviceConnected(payload)
+	assert.NotNil(s.T(), s.sut.heartbeatDiag)
 
 	s.sut.subscribeHeartbeatWorkaround(payload)
 }
